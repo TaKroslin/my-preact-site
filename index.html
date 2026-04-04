@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Takion Kroslin | My Profile</title>
+    <!-- PNG favicon（推荐，清晰） -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234F46E5'/%3E%3Cstop offset='100%25' stop-color='%233B82F6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='32' fill='url(%23grad)'/%3E%3Ctext x='32' y='42' font-size='28' font-family='Inter, sans-serif' text-anchor='middle' fill='white' font-weight='bold'%3ETK%3C/text%3E%3C/svg%3E" />
+    
+    <!-- Apple 设备 -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- 网站描述（SEO + 分享用） -->
+    <meta name="description" content="Takion Kroslin · Student · Digital Technology Enthusiast · Pianist · Amateur Radio BD8AQD · Video Creator" />
+
+    <!-- 主题色（影响移动端地址栏） -->
+    <meta name="theme-color" content="#0f172a" />
+    <!-- 
+        ╔══════════════════════════════════════════════════════════════╗
+        ║                  EDITING GUIDE   编辑指南                     ║
+        ╠══════════════════════════════════════════════════════════════╣
+        ║ This is a single-file website. All content, styles, and      ║
+        ║ scripts are contained here.                                  ║
+        ║                                                              ║
+        ║ 1. To change TEXT: Look for the `translations` object in     ║
+        ║    the <script> tag at the bottom.                           ║
+        ║ 2. To change IMAGES: Search for "img src" or the specific    ║
+        ║    URL (e.g., https://pic1.imgdb.cn/...).                    ║
+        ║ 3. To change COLORS: We use Tailwind CSS classes.            ║
+        ║    Look for "text-indigo-500", "bg-slate-900", etc.          ║
+        ║ 4. To add/remove SKILLS: Look for `devSkills` or             ║
+        ║    `creativeTools` arrays in the JS code.                    ║
+        ╚══════════════════════════════════════════════════════════════╝
+    -->
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM (CDN) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel (for JSX) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Custom Animations */
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fade-in-scale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-fade-in-up {
+            animation: fade-in-up 0.8s ease-out forwards;
+        }
+
+        .animate-fade-in-scale {
+            animation: fade-in-scale 0.8s ease-out forwards;
+        }
+        
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        .delay-500 { animation-delay: 500ms; }
+        
+        /* Flicker Effect for Contact Section */
+        @keyframes flicker-animation {
+            0% { opacity: 1; }
+            5% { opacity: 0.3; }
+            10% { opacity: 1; }
+            15% { opacity: 0.1; }
+            20% { opacity: 1; }
+            40% { opacity: 0.5; }
+            50% { opacity: 1; }
+            55% { opacity: 0.8; }
+            60% { opacity: 0.2; }
+            70% { opacity: 1; }
+            80% { opacity: 0.4; }
+            90% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+
+        .flicker-active {
+            animation: flicker-animation 0.6s cubic-bezier(0.4, 0, 0.6, 1) both;
+        }
+
+        /* Smooth Scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Particle Canvas Background */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-800 font-sans">
+    
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        /* 
+           ================================================================
+           ICON COMPONENTS (SVG)
+           ================================================================
+        */
+        const Icons = {
+            MapPin: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
+            Calendar: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>,
+            School: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m4 6 8-4 8 4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M14 22v-4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v4"/><path d="M18 5v17"/><path d="M6 5v17"/></svg>,
+            User: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+            Music: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>,
+            Video: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>,
+            Code: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>,
+            Camera: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>,
+            Radio: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>,
+            ArrowRight: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>,
+            Mail: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>,
+            Github: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>,
+            Code2: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>,
+            // Updated Square Icons for Bilibili and QQ
+            QQ: (props) => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M12 2c-3.5 0-6 2.5-6 6s1 4.5 1 4.5c-.5 0-1.5.5-1.5 2s1.5 1.5 1.5 1.5c0 1.5 1 3 3 4s3 1 4.5 1 2.5 0 4.5-1 3-2.5 3-4c0 0 1.5 0 1.5-1.5s-1-2-1.5-2c0 0 1-1 1-4.5s-2.5-6-6-6z" /><path d="M8 14c1 1 2 1.5 4 1.5s3-.5 4-1.5" /></svg>),
+            Bilibili: (props) => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="18" height="14" x="3" y="6" rx="3" /><path d="M7 2l2 4" /><path d="M17 2l-2 4" /><circle cx="9" cy="13" r="1" /><circle cx="15" cy="13" r="1" /></svg>)
+        };
+
+        /* 
+           ================================================================
+           TRANSLATIONS
+           ================================================================
+        */
+        const translations = {
+            en: {
+                identity: "Student · Digital Technology Enthusiast · Pianist · Amateur Radio (BD8AQD) · Video Creator",
+                motto: "“Build slowly. Think deeply.”",
+                about: {
+                    title: "About Me",
+                    profile: "Profile",
+                    interests: "Interests",
+                    details: { location: "Location", born: "Born", school: "School", personality: "Personality" },
+                    interestList: { music: "Music", creation: "Content Creation", code: "Programming", photo: "Photography", radio: "Amateur Radio" }
+                },
+                skills: {
+                    title: "Skills & Tools",
+                    dev: "Development & Tech",
+                    creative: "Creative Tools"
+                },
+                now: {
+                    title: "Now",
+                    learning: "Learning",
+                    editing: "Editing",
+                    listening: "Listening"
+                },
+                radio: {
+                    status: "Amateur Radio Station",
+                    state: "Offline"
+                },
+                links: {
+                    blog: "Visit Blog",
+                    contact: "Contact Me"
+                },
+                contact: {
+                    title: "Get in Touch",
+                    copy: "Copy",
+                    open: "Open",
+                    footer: "Built slowly. Thought deeply."
+                }
+            },
+            zh: {
+                identity: "学生 · 数码科技爱好者 · 钢琴演奏 · 业余无线电 (BD8AQD) · 视频创作者",
+                motto: "“慢步构建，深思致远。”",
+                about: {
+                    title: "关于我",
+                    profile: "个人简介",
+                    interests: "兴趣爱好",
+                    details: { location: "坐标", born: "出生年份", school: "学校", personality: "人格类型" },
+                    interestList: { music: "音乐", creation: "内容创作", code: "编程开发", photo: "摄影后期", radio: "业余无线电" }
+                },
+                skills: {
+                    title: "技能与工具",
+                    dev: "开发技术",
+                    creative: "创意工具"
+                },
+                now: {
+                    title: "近况",
+                    learning: "正在学习",
+                    editing: "正在剪辑",
+                    listening: "正在收听"
+                },
+                radio: {
+                    status: "业余无线电台",
+                    state: "离线"
+                },
+                links: {
+                    blog: "访问博客",
+                    contact: "联系我"
+                },
+                contact: {
+                    title: "获取联系",
+                    copy: "复制",
+                    open: "打开",
+                    footer: "慢步构建，深思致远。"
+                }
+            }
+        };
+
+        /* 
+           ================================================================
+           PARTICLES COMPONENT
+           ================================================================
+        */
+        const ParticlesBackground = () => {
+            const canvasRef = useRef(null);
+
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                const ctx = canvas.getContext('2d');
+                let animationFrameId;
+                let particles = [];
+                let ripples = [];
+
+                const resizeCanvas = () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                };
+
+                class Particle {
+                    constructor() {
+                        this.x = Math.random() * canvas.width;
+                        this.y = Math.random() * canvas.height;
+                        this.size = Math.random() * 2 + 0.5;
+                        this.speedX = Math.random() * 0.5 - 0.25;
+                        this.speedY = Math.random() * 0.5 - 0.25;
+                        this.alpha = Math.random() * 0.5 + 0.1;
+                    }
+
+                    update() {
+                        this.x += this.speedX;
+                        this.y += this.speedY;
+
+                        if (this.x > canvas.width) this.x = 0;
+                        if (this.x < 0) this.x = canvas.width;
+                        if (this.y > canvas.height) this.y = 0;
+                        if (this.y < 0) this.y = canvas.height;
+                    }
+
+                    draw() {
+                        ctx.fillStyle = `rgba(99, 102, 241, ${this.alpha})`;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                class Ripple {
+                    constructor(x, y) {
+                        this.x = x;
+                        this.y = y;
+                        this.radius = 0;
+                        this.maxRadius = 100;
+                        this.alpha = 0.5;
+                        this.speed = 2;
+                    }
+                    
+                    update() {
+                        this.radius += this.speed;
+                        this.alpha -= 0.01;
+                    }
+                    
+                    draw() {
+                        if (this.alpha <= 0) return;
+                        ctx.strokeStyle = `rgba(99, 102, 241, ${this.alpha})`;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                }
+
+                const init = () => {
+                    resizeCanvas();
+                    for (let i = 0; i < 50; i++) {
+                        particles.push(new Particle());
+                    }
+                };
+
+                const animate = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    particles.forEach(p => {
+                        p.update();
+                        p.draw();
+                    });
+
+                    // Draw Ripples
+                    for (let i = ripples.length - 1; i >= 0; i--) {
+                        ripples[i].update();
+                        ripples[i].draw();
+                        if (ripples[i].alpha <= 0) {
+                            ripples.splice(i, 1);
+                        }
+                    }
+
+                    animationFrameId = requestAnimationFrame(animate);
+                };
+
+                const handleResize = () => {
+                    resizeCanvas();
+                };
+
+                const handleClick = (e) => {
+                    ripples.push(new Ripple(e.clientX, e.clientY));
+                };
+
+                window.addEventListener('resize', handleResize);
+                window.addEventListener('click', handleClick);
+                
+                init();
+                animate();
+
+                return () => {
+                    window.removeEventListener('resize', handleResize);
+                    window.removeEventListener('click', handleClick);
+                    cancelAnimationFrame(animationFrameId);
+                };
+            }, []);
+
+            return <canvas ref={canvasRef} id="particles-canvas" />;
+        };
+
+        /* 
+           ================================================================
+           MAIN APP COMPONENT
+           ================================================================
+        */
+        const App = () => {
+            const [lang, setLang] = useState('en');
+            const [flicker, setFlicker] = useState(false);
+            const [fade, setFade] = useState(false);
+            const t = translations[lang];
+
+            const toggleLang = () => {
+                setFade(true);
+                setTimeout(() => {
+                    setLang(prev => prev === 'en' ? 'zh' : 'en');
+                    setFade(false);
+                }, 300);
+            };
+
+            const triggerFlicker = () => {
+                setFlicker(true);
+                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                // Reset flicker after animation
+                setTimeout(() => setFlicker(false), 1000);
+            };
+
+            const fadeClass = `transition-opacity duration-300 ${fade ? 'opacity-0' : 'opacity-100'}`;
+
+            // Data Definitions (Easy to edit)
+            const details = [
+                { icon: <Icons.MapPin className="w-5 h-5" />, label: t.about.details.location, value: "Sichuan, Mianyang" },
+                { icon: <Icons.Calendar className="w-5 h-5" />, label: t.about.details.born, value: "2009" },
+                { icon: <Icons.School className="w-5 h-5" />, label: t.about.details.school, value: "Mianyang Dongchen High School" },
+                { icon: <Icons.User className="w-5 h-5" />, label: t.about.details.personality, value: "ENFJ-A" },
+            ];
+
+            const interestList = [
+                { icon: <Icons.Music className="w-5 h-5" />, label: t.about.interestList.music },
+                { icon: <Icons.Video className="w-5 h-5" />, label: t.about.interestList.creation },
+                { icon: <Icons.Code className="w-5 h-5" />, label: t.about.interestList.code },
+                { icon: <Icons.Camera className="w-5 h-5" />, label: t.about.interestList.photo },
+                { icon: <Icons.Radio className="w-5 h-5" />, label: t.about.interestList.radio },
+            ];
+
+            const devSkills = ["Java", "Node.js", "Python", "HTML / CSS / JavaScript", "Git", "Docker"];
+            const creativeTools = ["Photoshop", "Premiere Pro", "Lightroom","Garage Band","Visual Studio Code"];
+
+            const contacts = [
+                { icon: <Icons.Mail className="w-5 h-5" />, label: "Email", value: "takionkroslin@icloud.com", link: "mailto:takionkroslin@icloud.com" },
+                { icon: <Icons.QQ className="w-5 h-5" />, label: "QQ", value: "1429079043", link: null },
+                { icon: <Icons.Github className="w-5 h-5" />, label: "GitHub", value: "TakionKroslin", link: "https://github.com/TakionKroslin" },
+                { icon: <Icons.Bilibili className="w-5 h-5" />, label: "Bilibili", value: "TakionKroslin", link: "https://space.bilibili.com/1323299604" }
+            ];
+
+            // ================= RADIO STATUS CONFIG =================
+            const radioStates = {
+            offline: {
+                label: lang === 'en' ? 'Offline' : '离线',
+                dot: 'bg-slate-500',
+                pulse: false,
+            },
+            listening: {
+                label: lang === 'en' ? 'Listening' : '监听中',
+                dot: 'bg-emerald-400',
+                pulse: true,
+            },
+            active: {
+                label: lang === 'en' ? 'Active' : '工作中',
+                dot: 'bg-indigo-400',
+                pulse: true,
+            },
+            };
+
+            const currentRadio = radioStates.listening;
+
+            return (
+                <div className="relative min-h-screen">
+                    <ParticlesBackground />
+                    
+                    {/* Language Switcher */}
+                    <button 
+                        onClick={toggleLang}
+                        className="fixed top-4 right-4 z-50 px-3 py-1 bg-white/80 backdrop-blur border border-slate-200 rounded-full text-sm font-medium text-slate-600 hover:bg-white transition shadow-sm"
+                    >
+                        {lang === 'en' ? '中文 / EN' : 'EN / 中文'}
+                    </button>
+
+                    <main className="relative z-10 pb-20">
+                        
+                        {/* HERO SECTION */}
+                        <section className="min-h-[80vh] flex flex-col items-center justify-center text-center px-4 relative">
+                            <div className="animate-fade-in-scale">
+                                <div className="mb-8 relative group inline-block">
+                                    <div className="absolute -inset-1 bg-gradient-to-r from-blue-100 to-indigo-100 rounded-full blur opacity-50 group-hover:opacity-75 transition duration-1000"></div>
+                                    <img
+                                        src="https://pic1.imgdb.cn/item/69328494d1e741a32bf1ba21.jpg"
+                                        alt="Takion Kroslin"
+                                        className="relative w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white shadow-xl"
+                                    />
+                                </div>
+                            </div>
+
+                            <h1 className="text-4xl md:text-6xl font-bold text-slate-800 mb-4 tracking-tight animate-fade-in-up delay-200 opacity-0" style={{animationFillMode: 'forwards'}}>
+                                Takion Kroslin
+                            </h1>
+
+                            <div className="text-lg md:text-xl text-slate-600 font-medium h-auto md:h-8 flex items-center justify-center mb-6 animate-fade-in-up delay-300 opacity-0" style={{animationFillMode: 'forwards'}}>
+                                <span className={`bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-blue-600 px-2 ${fadeClass}`}>
+                                   {t.identity}
+                                </span>
+                            </div>
+
+                            <p className={`mt-4 text-xl md:text-2xl font-medium italic text-slate-500 animate-fade-in-up delay-500 opacity-0 ${fadeClass}`} style={{animationFillMode: 'forwards'}}>
+                                {t.motto}
+                            </p>
+                        </section>
+
+                        {/* ABOUT SECTION */}
+                        <section className="py-20 px-4 md:px-8 max-w-4xl mx-auto">
+                            <h2 className={`text-3xl font-bold text-slate-800 mb-10 text-center ${fadeClass}`}>{t.about.title}</h2>
+                            <div className="grid md:grid-cols-2 gap-8">
+                                <div className="bg-white/50 backdrop-blur-sm p-6 rounded-2xl border border-white/20 shadow-sm hover:shadow-md transition-shadow">
+                                    <h3 className={`text-xl font-semibold text-slate-700 mb-4 ${fadeClass}`}>{t.about.profile}</h3>
+                                    <div className="space-y-4">
+                                        {details.map((item, index) => (
+                                            <div key={index} className="flex items-center space-x-3 text-slate-600">
+                                                <div className="text-indigo-500">{item.icon}</div>
+                                                <span className={`font-medium text-sm uppercase tracking-wider text-slate-400 w-24 flex-shrink-0 ${fadeClass}`}>{item.label}</span>
+                                                <span className="text-slate-800">{item.value}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="bg-white/50 backdrop-blur-sm p-6 rounded-2xl border border-white/20 shadow-sm hover:shadow-md transition-shadow">
+                                    <h3 className={`text-xl font-semibold text-slate-700 mb-4 ${fadeClass}`}>{t.about.interests}</h3>
+                                    <div className="flex flex-wrap gap-3">
+                                        {interestList.map((item, index) => (
+                                            <div key={index} className="flex items-center space-x-2 bg-slate-100 px-3 py-2 rounded-full text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
+                                                {item.icon}
+                                                <span className={fadeClass}>{item.label}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* SKILLS SECTION */}
+                        <section className="py-16 px-4 md:px-8 max-w-4xl mx-auto">
+                            <h2 className={`text-3xl font-bold text-slate-800 mb-10 text-center ${fadeClass}`}>{t.skills.title}</h2>
+                            <div className="space-y-8">
+                                <div>
+                                    <h3 className={`text-center text-slate-500 mb-4 font-medium uppercase tracking-widest text-sm ${fadeClass}`}>{t.skills.dev}</h3>
+                                    <div className="flex flex-wrap justify-center gap-3">
+                                        {devSkills.map((skill) => (
+                                            <span key={skill} className={`px-4 py-2 bg-white border border-slate-200 rounded-lg text-slate-700 font-medium shadow-sm hover:-translate-y-0.5 transition-transform cursor-default ${fadeClass}`}>
+                                                {skill}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 className={`text-center text-slate-500 mb-4 font-medium uppercase tracking-widest text-sm ${fadeClass}`}>{t.skills.creative}</h3>
+                                    <div className="flex flex-wrap justify-center gap-3">
+                                        {creativeTools.map((tool) => (
+                                            <span key={tool} className={`px-4 py-2 bg-white border border-slate-200 rounded-lg text-slate-700 font-medium shadow-sm hover:-translate-y-0.5 transition-transform cursor-default ${fadeClass}`}>
+                                                {tool}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* NOW SECTION */}
+                        <section className="py-16 px-4 md:px-8 max-w-4xl mx-auto">
+                            <div className="bg-gradient-to-br from-indigo-50 to-slate-50 border border-indigo-100 p-8 rounded-3xl relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-200/20 rounded-full blur-3xl -mr-16 -mt-16"></div>
+                                
+                                <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                                    <span className="relative flex h-3 w-3">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                                    </span>
+                                    <span className={fadeClass}>{t.now.title}</span>
+                                </h2>
+
+                                <div className="grid md:grid-cols-3 gap-6">
+                                    <div className="bg-white/60 p-4 rounded-xl border border-white/40 shadow-sm">
+                                        <div className="flex items-center gap-2 text-indigo-600 mb-2">
+                                            <Icons.Code2 className="w-4 h-4" />
+                                            <span className={`text-sm font-semibold uppercase tracking-wider ${fadeClass}`}>{t.now.learning}</span>
+                                        </div>
+                                        <p className="text-slate-700 font-medium">React Server Components & Next.js 14</p>
+                                    </div>
+
+                                    <div className="bg-white/60 p-4 rounded-xl border border-white/40 shadow-sm">
+                                        <div className="flex items-center gap-2 text-pink-600 mb-2">
+                                            <Icons.Video className="w-4 h-4" />
+                                            <span className={`text-sm font-semibold uppercase tracking-wider ${fadeClass}`}>{t.now.editing}</span>
+                                        </div>
+                                        <p className="text-slate-700 font-medium">Planning for the Winter Trip</p>
+                                    </div>
+
+                                    <div className="bg-white/60 p-4 rounded-xl border border-white/40 shadow-sm group cursor-default">
+                                        <div className="flex items-center gap-2 text-emerald-600 mb-2">
+                                            <Icons.Music className="w-4 h-4 group-hover:animate-spin" />
+                                            <span className={`text-sm font-semibold uppercase tracking-wider ${fadeClass}`}>{t.now.listening}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-8 h-8 bg-slate-200 rounded-md overflow-hidden shrink-0">
+                                                <img src="https://pic1.imgdb.cn/item/697da5529eb0d34db62fb358.png" alt="Album Art" className="w-full h-full object-cover" />
+                                            </div>
+                                            <div className="overflow-hidden">
+                                                <p className="text-slate-700 font-medium text-sm truncate">How Did I Get Here</p>
+                                                <p className="text-slate-500 text-xs truncate">Louis</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* RADIO STATUS */}
+                        <section className="py-8 px-4 md:px-8 max-w-4xl mx-auto">
+                            <div className="bg-slate-900 text-slate-200 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl shadow-indigo-900/10">
+                            
+                                <div className="flex items-center gap-4">
+                                    <div className="p-3 bg-indigo-500/20 rounded-full text-indigo-400">
+                                        <Icons.Radio className="w-6 h-6" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-mono text-xl font-bold tracking-wider text-white">
+                                            BD8AQD
+                                        </h3>
+                                        <p className={`text-slate-400 text-sm ${fadeClass}`}>
+                                            {t.radio.status}
+                                        </p>
+                                    </div>
+                                </div>
+
+                            <div className="flex items-center gap-3 bg-slate-800 px-4 py-2 rounded-full border border-slate-700">
+                                <span
+                                    className={`w-2 h-2 rounded-full ${currentRadio.dot} ${
+                                        currentRadio.pulse ? 'animate-pulse' : ''
+                                    }`}
+                                ></span>
+                                <span className={`font-mono text-sm text-slate-300 uppercase ${fadeClass}`}>
+                                    {currentRadio.label}
+                                </span>
+                            </div>
+
+                            </div>
+                        </section>
+
+
+                        {/* QUICK LINKS */}
+                        <section className="py-12 px-4 md:px-8 max-w-4xl mx-auto text-center">
+                            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                                <a 
+                                    href="https://blog.tachino.top" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="group px-8 py-3 bg-slate-900 text-white rounded-full font-medium hover:bg-slate-800 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+                                >
+                                    <span className={fadeClass}>{t.links.blog}</span>
+                                    <Icons.ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                </a>
+                                
+                                <button 
+                                    onClick={triggerFlicker}
+                                    className="group px-8 py-3 bg-white border border-slate-200 text-slate-700 rounded-full font-medium hover:bg-slate-50 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+                                >
+                                    <span className={fadeClass}>{t.links.contact}</span>
+                                    <Icons.Mail className="w-4 h-4" />
+                                </button>
+                            </div>
+                        </section>
+
+                        {/* CONTACT SECTION */}
+                        <section id="contact" className={`py-20 px-4 md:px-8 max-w-4xl mx-auto ${flicker ? 'flicker-active' : ''}`}>
+                            <h2 className="text-3xl font-bold text-slate-800 mb-10 text-center">{t.contact.title}</h2>
+                            
+                            <div className="grid sm:grid-cols-2 gap-4">
+                                {contacts.map((item, index) => (
+                                    <div 
+                                        key={index}
+                                        className="flex items-center justify-between p-4 bg-white border border-slate-100 rounded-xl shadow-sm hover:border-indigo-100 hover:shadow-md transition-all group"
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <div className="text-slate-400 group-hover:text-indigo-500 transition-colors">
+                                                {item.icon}
+                                            </div>
+                                            <div className="flex flex-col items-start">
+                                                <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">{item.label}</span>
+                                                <span className="text-slate-700 font-medium">{item.value}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        {item.link ? (
+                                            <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-500 hover:underline">
+                                                {t.contact.open}
+                                            </a>
+                                        ) : (
+                                            <button onClick={() => { navigator.clipboard.writeText(item.value); alert('Copied!'); }} className="text-sm text-slate-400 hover:text-indigo-500 transition-colors">
+                                                {t.contact.copy}
+                                            </button>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                            
+                            <footer className="mt-20 text-center text-slate-400 text-sm">
+                                <p>&copy; {new Date().getFullYear()} Takion Kroslin. All rights reserved.</p>
+                                <p className="mt-1">{t.contact.footer}</p>
+                            </footer>
+                        </section>
+
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
