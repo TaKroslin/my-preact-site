@@ -1,0 +1,138 @@
+/* ==========================================================================
+   MOTION
+   ---------------------------------------------------------------------------
+   Very little moves, and what moves is small.
+
+     tile      translateY(-2px), an inset hairline appears, a soft shadow
+     arrow     travels 2px up and right
+     page      a short settle on first paint
+     mosaic    each tile follows the one before it by 40ms
+
+   No parallax, no scroll-triggered entrances, no bouncing, no particles. The
+   restraint is the point: a page that is still reads as considered. The
+   stagger is paid once, on first paint — scrolling never re-triggers it.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One short fade so the page arrives rather than snapping in. Long enough
+     to register as paper settling, short enough not to feel like an effect. */
+  @keyframes settle {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .page-main {
+    animation: settle var(--dur-slow) var(--ease) both;
+  }
+
+  /* The mosaic resolves rather than appears: each tile waits its turn, so the
+     cards fill in reading order. The ladder is capped — past the eighth tile
+     every further tile shares the last delay, because a page that takes a
+     second to finish arriving is a page that feels broken. */
+  .card {
+    animation: settle var(--dur-slow) var(--ease) both;
+  }
+
+  .card:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .card:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .card:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .card:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .card:nth-child(6) {
+    animation-delay: 200ms;
+  }
+  .card:nth-child(7) {
+    animation-delay: 240ms;
+  }
+  .card:nth-child(8) {
+    animation-delay: 280ms;
+  }
+  .card:nth-child(n + 9) {
+    animation-delay: 320ms;
+  }
+}
+
+/* Honour a reduced-motion request completely: no lift, no scale, no travel.
+   Hover feedback is preserved through colour and the inset hairline, which
+   are not motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    /* The entrance ladder would otherwise hold a tile at opacity 0 for as
+       long as 320ms before flashing it in. */
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card[data-interactive="true"]:hover {
+    transform: none;
+  }
+
+  .card:hover .card__media img,
+  .card:focus-within .card__media img {
+    transform: none;
+  }
+
+  .card:hover .card__arrow,
+  .card:focus-within .card__arrow {
+    transform: none;
+  }
+
+  .linklist__row:hover .linklist__arrow {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   PRINT — the page as a document
+   -------------------------------------------------------------------------- */
+
+@media print {
+  .masthead,
+  .site-foot,
+  .skip-link,
+  .nav-drawer {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  /* Print is one frozen frame. An entrance caught mid-flight would come out
+     of the printer as a blank page. */
+  .page-main,
+  .card {
+    animation: none !important;
+  }
+
+  .card {
+    break-inside: avoid;
+    background: none !important;
+    color: #000 !important;
+    aspect-ratio: auto !important;
+    grid-column: auto !important;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 1rem;
+  }
+
+  .card__media img {
+    filter: none !important;
+  }
+}

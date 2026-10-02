@@ -1,0 +1,2039 @@
+/*! Takion — a personal profile.
+ *   Authored in layers; assembled into this single file.
+ *   No preprocessor, no framework, no reset from elsewhere. */
+
+/* ────────────────────────────────────────────────────────────────────
+   tokens.css
+   ──────────────────────────────────────────────────────────────────── */
+
+/* ==========================================================================
+   TOKENS
+   ---------------------------------------------------------------------------
+   The whole visual system reduces to a few decisions, declared once here.
+
+   GEOMETRY
+     There is no gap. Tiles touch. A Rect is therefore exactly two Squares —
+     no arithmetic correction, no half-gap remainder. This is what makes the
+     two shapes agree exactly rather than approximately.
+
+   SEPARATION
+     Tiles are separated by tone and by imagery, never by borders or gaps.
+     A hairline exists, but it is inset and appears only on hover or focus,
+     so the resting page is one continuous sheet.
+
+   TYPE
+     Instrument Serif  = display voice (headings, titles, statements)
+     Source Serif 4    = reading voice (body, prose, long-form)
+     Source Serif 4    = interface voice too — there is no sans-serif here.
+                         Labels and nav use the same serif at a heavier weight
+                         with wide tracking, the way a printed masthead does.
+
+   This layer is copied from takion-blog/src/css/tokens.css unchanged. The two
+   pages are the same design system, so the tokens must not drift.
+   ========================================================================== */
+
+:root {
+  /* ---- Neutral palette (light) -------------------------------------- */
+  --paper: #f7f7f5;
+  --paper-raised: #fffefb;
+  --paper-sunk: #efeee8;
+  --ink: #111111;
+  --ink-soft: #383834;
+  --muted: #70706c;
+  --muted-faint: #9c9c94;
+  --line: #dedcd5;
+  --line-soft: #e8e6df;
+
+  /* ---- Semantic aliases -------------------------------------------- */
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --fg-soft: var(--ink-soft);
+  --fg-muted: var(--muted);
+  --fg-faint: var(--muted-faint);
+  --border: var(--line);
+
+  /* Tile tones. Separation comes from these, not from borders. */
+  --tone-paper: var(--paper);
+  --tone-sunk: var(--paper-sunk);
+  --tone-raised: var(--paper-raised);
+  --tone-ink: var(--ink);
+  --tone-ink-fg: var(--paper);
+  --tone-ink-muted: #a8a8a0;
+
+  /* The hover hairline. Insets from the tile edge, never a frame border. */
+  --hairline: var(--ink);
+
+  /* ---- Typefaces — ALL SERIF, NO EXCEPTIONS ------------------------- */
+  /* Chinese is set in a serif too. The subset is listed before the system
+     CJK serifs so the glyphs this page actually uses are guaranteed, while
+     anything outside the subset falls through to a local serif rather than
+     to a sans-serif default. */
+  --cjk: "Noto Serif SC Subset", "Noto Serif SC", "Source Han Serif SC",
+    "Source Han Serif CN", "Songti SC", "STSong", "SimSun",
+    "Noto Serif CJK SC", serif;
+
+  --font-display: "Instrument Serif", var(--cjk);
+  --font-text: "Source Serif 4", var(--cjk);
+  /* The interface voice is the same serif as the reading voice. Weight and
+     letter-spacing create the distinction, not a second family — which is
+     how a printed masthead separates its labels from its text. */
+  --font-ui: "Source Serif 4", var(--cjk);
+  /* Code is set in the serif as well, so that no sans-serif appears anywhere. */
+  --font-code: "Source Serif 4", var(--cjk);
+
+  /* ---- Type scale --------------------------------------------------- */
+  /* Display sizes are Instrument Serif, which is drawn for large setting and
+     runs wide; the negative tracking keeps it editorial rather than shouty. */
+  --t-micro: clamp(0.625rem, 0.61rem + 0.07vw, 0.688rem);
+  --t-label: clamp(0.688rem, 0.67rem + 0.09vw, 0.781rem);
+  --t-ui: clamp(0.813rem, 0.79rem + 0.11vw, 0.906rem);
+  --t-body: clamp(1rem, 0.96rem + 0.19vw, 1.125rem);
+  --t-lede: clamp(1.125rem, 1.06rem + 0.32vw, 1.375rem);
+  --t-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  --t-h2: clamp(1.5rem, 1.32rem + 0.9vw, 2.25rem);
+  --t-h1: clamp(1.875rem, 1.5rem + 1.9vw, 3.25rem);
+  --t-display: clamp(2.5rem, 1.6rem + 4.5vw, 5.5rem);
+  --t-mega: clamp(3.25rem, 1.5rem + 8.75vw, 9rem);
+
+  /* ---- Space -------------------------------------------------------- */
+  --sp-3xs: 0.25rem;
+  --sp-2xs: 0.5rem;
+  --sp-xs: 0.75rem;
+  --sp-s: 1rem;
+  --sp-m: 1.5rem;
+  --sp-l: 2.25rem;
+  --sp-xl: 3.5rem;
+  --sp-2xl: 5.5rem;
+
+  /* ---- The tile ----------------------------------------------------- */
+  /* The shell is the mosaic's outer bound. Tiles bleed to its edges; type
+     inside every tile aligns to the same inset line, and the masthead, the
+     section heads and the prose column all align to that same line. */
+  --shell-max: 1200px;
+  --card-pad: clamp(1.125rem, 0.75rem + 1.6vw, 2rem);
+  --halo: clamp(0.5rem, 0.35rem + 0.7vw, 1.125rem);
+  --measure: 34rem;
+
+  /* ---- Motion ------------------------------------------------------- */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast: 130ms;
+  --dur: 220ms;
+  --dur-slow: 380ms;
+  --lift: -2px;
+}
+
+:root[data-theme="dark"] {
+  --paper: #111111;
+  --paper-raised: #191917;
+  --paper-sunk: #0b0b0a;
+  --ink: #f1f1ed;
+  --ink-soft: #c6c6c0;
+  --muted: #8d8d86;
+  --muted-faint: #6a6a64;
+  --line: #2c2c29;
+  --line-soft: #212120;
+
+  --tone-ink: #f1f1ed;
+  --tone-ink-fg: #111111;
+  --tone-ink-muted: #4a4a46;
+  --hairline: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111111;
+    --paper-raised: #191917;
+    --paper-sunk: #0b0b0a;
+    --ink: #f1f1ed;
+    --ink-soft: #c6c6c0;
+    --muted: #8d8d86;
+    --muted-faint: #6a6a64;
+    --line: #2c2c29;
+    --line-soft: #212120;
+
+    --tone-ink: #f1f1ed;
+    --tone-ink-fg: #111111;
+    --tone-ink-muted: #4a4a46;
+    --hairline: var(--ink);
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   fonts.css
+   ──────────────────────────────────────────────────────────────────── */
+
+/* ==========================================================================
+   FONTS — all serif
+   ---------------------------------------------------------------------------
+   Two Latin families and one Chinese family. There is no sans-serif on this
+   page: the interface is set in the same serif as the reading text, and
+   hierarchy comes from size, weight and letter-spacing rather than from a
+   second typeface.
+
+     Instrument Serif    display voice. One weight by design — a display face
+                         with high stroke contrast, used for every heading,
+                         statement and the wordmark.
+     Source Serif 4      reading AND interface voice. Variable weight, real
+                         italic. Body copy, labels, navigation, dates, counts.
+     Noto Serif SC       Chinese, in every one of those roles.
+
+   The Chinese face is a SUBSET built from this page's own text (see
+   scripts/subset-cjk.py). It covers exactly the glyphs used here, which keeps
+   it to a few tens of kilobytes rather than the 1.4 MB full range. Anything
+   outside the subset falls through to a locally installed CJK serif — which
+   is why the token stack lists those next, and never a sans-serif.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../fonts/instrument-serif.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/source-serif-4.woff2") format("woff2-variations");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/source-serif-4-italic.woff2") format("woff2-variations");
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif SC Subset";
+  src: url("../fonts/noto-serif-sc-subset.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --------------------------------------------------------------------------
+   WEIGHT AND VOICE
+   Instrument Serif carries one weight, so display hierarchy is made from SIZE
+   and MEASURE. Source Serif 4 has a real axis, so text can sit light while
+   emphasis reaches 620 without a second file.
+   -------------------------------------------------------------------------- */
+
+body,
+.card__desc,
+.prose {
+  font-variation-settings: "wght" 380;
+}
+
+.prose strong,
+.card__desc strong {
+  font-variation-settings: "wght" 620;
+}
+
+/* Interface type wants a little more weight than reading type at small sizes.
+   This is the only thing that distinguishes a label from a sentence — there
+   is no second family to lean on. */
+.label,
+.meta,
+.date-line,
+.tag,
+.nav__link,
+.util-link,
+.theme-toggle,
+.lang-toggle,
+.count,
+.status,
+.section-head__link {
+  font-variation-settings: "wght" 520;
+}
+
+/* --------------------------------------------------------------------------
+   CHINESE
+   Chinese has no inter-word spaces, so the wide letter-spacing that flatters
+   uppercase Latin makes Chinese look loose and broken. Wherever CJK is set,
+   tracking is reverted and the size is stepped down a touch, because CJK
+   glyphs read larger than Latin at the same nominal size.
+   -------------------------------------------------------------------------- */
+
+:lang(zh) .label,
+:lang(zh) .meta,
+:lang(zh) .nav__link,
+:lang(zh) .tag,
+:lang(zh) .date-line,
+:lang(zh) .util-link,
+:lang(zh) .lang-toggle,
+:lang(zh) .theme-toggle {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+/* Chinese wants more leading than Latin at the same size, and body copy a
+   slightly smaller nominal size to sit at the same optical weight. */
+:lang(zh) body,
+:lang(zh) .prose {
+  line-height: 1.85;
+}
+
+:lang(zh) .prose {
+  font-size: calc(var(--t-body) * 0.97);
+}
+
+/* The rest of the Chinese adjustments — the display type, the tile type and
+   the tiles themselves — belong to the layers that define those elements, and
+   live there. Putting them here would lose the cascade: fonts.css is the
+   second layer, so any same-specificity rule in cards.css would simply
+   override it, and the Chinese page would be set in Latin metrics. */
+
+/* ────────────────────────────────────────────────────────────────────
+   base.css
+   ──────────────────────────────────────────────────────────────────── */
+
+/* ==========================================================================
+   BASE — reset, document, and the two typographic voices
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--sp-xl);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis-weight: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  font-weight: 380;
+  line-height: 1.6;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+  background-color: var(--paper-sunk);
+  color: transparent;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   THE TWO VOICES
+   Anything a reader READS is serif. Anything a reader OPERATES or SCANS is
+   the same serif at a heavier weight with wider tracking. The split is strict,
+   and it is the main reason the page reads as a publication rather than a
+   product.
+   -------------------------------------------------------------------------- */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Interface voice. */
+.ui,
+.meta,
+.label,
+.count,
+.date-line,
+.tag {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* A short uppercase label, used for tile eyebrows and section marks. */
+.label {
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+/* A dotted date string: 09.28.2026 · ESSAY · 8 MIN READ */
+.date-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5em;
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.date-line__sep {
+  color: var(--fg-faint);
+  user-select: none;
+}
+
+.meta {
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.body-text {
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-code);
+  font-size: 0.86em;
+  font-variant-ligatures: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--line);
+  transition: color var(--dur-fast) var(--ease),
+    text-decoration-color var(--dur-fast) var(--ease);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* --------------------------------------------------------------------------
+   FOCUS — always visible, and the same hairline language as hover
+   -------------------------------------------------------------------------- */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+@supports not selector(:focus-visible) {
+  :focus {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* --------------------------------------------------------------------------
+   UTILITY
+   -------------------------------------------------------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  padding: var(--sp-2xs) var(--sp-s);
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-110%);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* A hairline that is a division of space, not a border on a box. */
+.hairline {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   grid.css
+   ──────────────────────────────────────────────────────────────────── */
+
+/* ==========================================================================
+   GRID — the mosaic
+   ---------------------------------------------------------------------------
+   Two columns. A Square takes one, a Rect takes two. There is NO GAP.
+
+   WHY ZERO GAP MATTERS (this is the whole trick)
+   Let `c` be the column width. With no gap:
+
+       Square = c wide  × c tall        (aspect-ratio 1)
+       Rect   = 2c wide × 2c/2 = c tall (aspect-ratio 2)
+
+   Both are exactly `c` tall. So the mosaic is a stack of rows of uniform
+   height `c`, in which a tile occupies either one or two column units. The
+   requirement that "a Rect and a Square share the same height within a row"
+   is therefore not an aspiration to be maintained — it is an identity.
+
+   With a gap of g, a Rect would be (2c+g) wide and (c + g/2) tall while a
+   Square stayed c tall, and the two could never agree. Zero gap is what makes
+   the geometry exact.
+
+   The card's height is never computed. It comes from `aspect-ratio` acting on
+   whatever width the grid actually gave it, so there is no second number that
+   could disagree with the first, at any viewport, at any zoom.
+   ========================================================================== */
+
+/* The shell is the mosaic's bound. Tiles bleed to its edges — no inline
+   padding — so the mosaic is a single continuous sheet. Type inside every
+   tile aligns to the same inset line, and the masthead, section heads and
+   prose column all align to that same line via `--card-pad`. */
+.shell {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: mosaic;
+}
+
+/* A variant for text-led regions (masthead, prose, footer) that need the
+   mosaic's optical margin without a tile around them. */
+.shell__inset {
+  padding-inline: var(--card-pad);
+}
+
+/* --------------------------------------------------------------------------
+   THE MOSAIC
+   -------------------------------------------------------------------------- */
+
+.mosaic {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+
+@container mosaic (min-width: 48rem) {
+  .mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Dense packing lets a single Square backfill a row that a Rect would
+       otherwise have left half-empty, so the order of content is what
+       decides the composition — not coordinates typed into a stylesheet. */
+    grid-auto-flow: row dense;
+  }
+}
+
+/* A group of tiles is just a mosaic with a heading above it. */
+.section {
+  display: block;
+}
+
+.section + .section {
+  margin-top: var(--sp-2xl);
+}
+
+/* Full-width anchor points inside a mosaic. */
+.mosaic__full {
+  grid-column: 1 / -1;
+}
+
+/* --------------------------------------------------------------------------
+   SECTION HEAD
+   A label, a count and a link on one line, aligned to the tile inset line so
+   it sits on the same axis as the type inside every tile below it.
+   -------------------------------------------------------------------------- */
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2xs) var(--sp-m);
+  padding-inline: var(--card-pad);
+  padding-bottom: var(--sp-2xs);
+  margin-bottom: var(--sp-l);
+  flex-wrap: wrap;
+}
+
+.section-head__title {
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1;
+}
+
+.section-head__aside {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-s);
+  flex-wrap: wrap;
+}
+
+/* The count that sits in the section head: 06 ITEMS. */
+.count {
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  white-space: nowrap;
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   cards.css
+   ──────────────────────────────────────────────────────────────────── */
+
+/* ==========================================================================
+   TILE
+   ---------------------------------------------------------------------------
+   One tile, two shapes, several interiors.
+
+   NO BORDER. NO GAP. NO RADIUS.
+   Tiles in the resting state are separated by tone and by imagery only. A
+   hairline exists, but it is INSET from the tile edge and appears on hover or
+   focus — so the resting page is one continuous sheet, and the structure of
+   the mosaic is revealed by the pointer rather than drawn on the page.
+
+   Internal anatomy, all optional, freely combined:
+
+       head   → eyebrow label, date, count
+       body   → title, description, prose
+       media  → image, either filling the tile or occupying its upper half
+       foot   → action arrow, secondary metadata
+
+   The geometry is identical for every content type. Only the arrangement of
+   those four parts changes.
+   ========================================================================== */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--tone-paper);
+  color: var(--fg);
+  text-decoration: none;
+  transition: background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease), transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+/* ---- The only two geometries in the system -------------------------- */
+
+.card[data-shape="square"] {
+  aspect-ratio: 1;
+}
+
+.card[data-shape="rect"] {
+  grid-column: span 2;
+  aspect-ratio: 2;
+}
+
+/* MOBILE IS ATOMIC — mandatory.
+   Below the mosaic threshold the grid is one column. A Rect must not become a
+   narrow 2:1 sliver, so it changes SHAPE to a Square. It is not squeezed. */
+@container mosaic (max-width: 47.999rem) {
+  .card[data-shape="rect"] {
+    grid-column: span 1;
+    aspect-ratio: 1;
+  }
+}
+
+/* A Rect that holds prose cannot also be a 2:1 slab — the text needs a real
+   column. The shape rule still holds; only the aspect is released, and only
+   for the one interior that reads. Geometry is never special-cased by
+   content type, but a reading surface is not a picture frame. */
+.card[data-variant="prose"][data-shape="rect"] {
+  aspect-ratio: auto;
+  min-height: 0;
+}
+
+@container mosaic (max-width: 47.999rem) {
+  .card[data-variant="prose"][data-shape="rect"] {
+    aspect-ratio: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   TONES — separation without borders
+   -------------------------------------------------------------------------- */
+
+.card[data-tone="paper"] {
+  background: var(--tone-paper);
+}
+
+.card[data-tone="sunk"] {
+  background: var(--tone-sunk);
+}
+
+.card[data-tone="raised"] {
+  background: var(--tone-raised);
+}
+
+.card[data-tone="ink"] {
+  background: var(--tone-ink);
+  color: var(--tone-ink-fg);
+}
+
+/* On an inverted tile every subordinate voice inverts with it. */
+.card[data-tone="ink"] .card__desc,
+.card[data-tone="ink"] .card__list-row {
+  color: var(--tone-ink-muted);
+}
+
+.card[data-tone="ink"] .label,
+.card[data-tone="ink"] .meta,
+.card[data-tone="ink"] .date-line,
+.card[data-tone="ink"] .date-line__sep,
+.card[data-tone="ink"] .card__action {
+  color: var(--tone-ink-muted);
+}
+
+.card[data-tone="ink"] .card__frame {
+  border-color: var(--tone-ink-fg);
+}
+
+.card[data-tone="ink"] .card__rule {
+  background: var(--tone-ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   THE INSET HAIRLINE
+   Invisible at rest. On hover or keyboard focus it draws a fine frame inset
+   from the tile edge, which reads as the cell of the mosaic lighting up
+   rather than as a border being added to a box.
+   -------------------------------------------------------------------------- */
+
+.card__frame {
+  position: absolute;
+  inset: var(--halo);
+  z-index: 4;
+  pointer-events: none;
+  border: 1px solid var(--hairline);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.card[data-interactive="true"]:hover .card__frame,
+.card[data-interactive="true"]:focus-within .card__frame {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   ANATOMY
+   -------------------------------------------------------------------------- */
+
+.card__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xs);
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--card-pad);
+}
+
+.card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-s);
+  flex-wrap: wrap;
+}
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+  min-width: 0;
+}
+
+.card__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-s);
+  margin-top: auto;
+  padding-top: var(--sp-xs);
+}
+
+.card__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--t-h3);
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.card__desc {
+  font-family: var(--font-text);
+  font-size: var(--t-ui);
+  font-weight: 380;
+  line-height: 1.5;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+
+.card__rule {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+
+/* A step up in scale for the wider shape. A Rect has twice the area, so its
+   type steps once — this is the only difference between the two shapes, and
+   it applies identically to every content type. */
+@container mosaic (min-width: 48rem) {
+  .card[data-shape="rect"] .card__title {
+    font-size: var(--t-h2);
+  }
+  .card[data-shape="rect"] .card__desc {
+    max-width: 54ch;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   THE ACTION ARROW
+   At rest it is a thin arrow. On hover it travels and becomes a northeast
+   arrow — the tile is a doorway, and the arrow is the only thing that moves.
+   -------------------------------------------------------------------------- */
+
+.card__action {
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  font-weight: 400;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+/* The arrow glyph is one character in both states, moved by transform, so the
+   tile's text never reflows between them. */
+.card__arrow {
+  display: inline-block;
+  transition: transform var(--dur) var(--ease);
+}
+
+.card[data-interactive="true"]:hover .card__action,
+.card[data-interactive="true"]:focus-within .card__action {
+  color: var(--fg);
+}
+
+.card[data-interactive="true"]:hover .card__arrow,
+.card[data-interactive="true"]:focus-within .card__arrow {
+  transform: translate(2px, -2px);
+}
+
+/* The stretched link. The tile is an <article> so it can hold real headings;
+   a single anchor inside it covers the whole tile without nesting links. */
+.card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.card[data-interactive="true"]:hover,
+.card[data-interactive="true"]:focus-within {
+  transform: translateY(var(--lift));
+  box-shadow: 0 10px 30px -22px rgba(0, 0, 0, 0.55);
+  z-index: 5;
+}
+
+.card[data-interactive="true"]:hover .card__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  text-decoration-color: var(--line);
+}
+
+/* --------------------------------------------------------------------------
+   MEDIA
+   -------------------------------------------------------------------------- */
+
+.card__media {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-sunk);
+  flex: 0 0 auto;
+}
+
+.card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform var(--dur-slow) var(--ease), filter var(--dur) var(--ease);
+}
+
+.card[data-interactive="true"]:hover .card__media img,
+.card[data-interactive="true"]:focus-within .card__media img {
+  transform: scale(1.02);
+}
+
+/* --------------------------------------------------------------------------
+   VARIANT — statement
+   The opening tile. A large word set in Instrument Serif, an identity line and
+   a sentence beneath it. Used once, at the top of the page.
+   -------------------------------------------------------------------------- */
+
+.card[data-variant="statement"] .card__inner {
+  justify-content: space-between;
+  gap: var(--sp-m);
+}
+
+.card[data-variant="statement"] .statement__word {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--t-mega);
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-wrap: nowrap;
+}
+
+.card[data-variant="statement"] .statement__role {
+  font-family: var(--font-ui);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--tone-ink-fg);
+  text-wrap: pretty;
+}
+
+.card[data-variant="statement"] .statement__text {
+  font-family: var(--font-display);
+  font-size: var(--t-lede);
+  line-height: 1.24;
+  letter-spacing: -0.008em;
+  color: var(--tone-ink-muted);
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+.card[data-variant="statement"] .card__foot {
+  padding-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   VARIANT — portrait
+   The one image of a person. It is painted with `currentColor` through a mask
+   rather than placed as an <img>, for one reason: a single asset then stays
+   correct in both themes — black ink would vanish on the ink tile and white
+   ink would vanish on the paper tile. With `currentColor` it follows the
+   tile.
+
+   The mask uses the drawing's alpha, so the grey mid-tones survive as
+   partial opacity — the result reads as ink on paper, not as a stencil.
+
+   The asset (`media/portrait.png`) is the blog project's own file, copied
+   byte for byte: 820x820, head and shoulders, uncropped. Its geometry here is
+   the blog's geometry too, so the same drawing lands the same way on both
+   sites.
+   -------------------------------------------------------------------------- */
+
+.card[data-variant="portrait"] {
+  background: var(--paper-sunk);
+}
+
+.portrait__art {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  -webkit-mask-image: url("../media/portrait.png");
+  mask-image: url("../media/portrait.png");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  /* 88% of the square, held slightly above centre: the shoulders run to the
+     bottom edge of the drawing, so centring it would push them under the
+     caption strip. */
+  -webkit-mask-position: center 42%;
+  mask-position: center 42%;
+  -webkit-mask-size: 88%;
+  mask-size: 88%;
+}
+
+/* The caption names the drawing and what it is made of. */
+.card[data-variant="portrait"] .portrait__caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-s);
+  padding: var(--sp-xs) var(--card-pad);
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   CHINESE
+   These live here, beside the rules they override, rather than in fonts.css.
+   Layer order is the cascade: fonts.css is second and cards.css is fifth, so a
+   same-specificity `:lang(zh)` rule written in fonts.css would lose to the
+   plain `.card__title` below it and the Chinese page would be set in Latin
+   metrics — wide tracking and uppercase, which is meaningless for Chinese.
+   -------------------------------------------------------------------------- */
+
+:lang(zh) .card__title,
+:lang(zh) .section-head__title,
+:lang(zh) .statement__word,
+:lang(zh) .statement__role,
+:lang(zh) .chips li,
+:lang(zh) .linklist__row {
+  letter-spacing: 0;
+}
+
+:lang(zh) .card[data-variant="statement"] .statement__word {
+  /* The mega statement is a Latin-only device: uppercase and very tight
+     tracking. In Chinese it becomes ordinary display type. The attribute
+     selector is kept so this rule outranks the plain `.statement__word`
+     above — `:lang(zh)` alone is the less specific of the two. */
+  text-transform: none;
+  font-size: clamp(2.5rem, 1.6rem + 3.4vw, 6rem);
+}
+
+:lang(zh) .card[data-variant="statement"] .statement__role {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+:lang(zh) .card__desc,
+:lang(zh) .statement__text {
+  line-height: 1.7;
+}
+
+/* Chinese glyphs read larger than Latin at the same nominal size, so every
+   label inside a tile steps down a touch. `font-size` beats the base `.label`
+   rule in base.css; `letter-spacing` and `text-transform` still have to win
+   here, because base.css is layer three and would otherwise re-apply them. */
+:lang(zh) .card .label,
+:lang(zh) .card .count,
+:lang(zh) .card .status,
+:lang(zh) .section-head .count {
+  font-size: calc(var(--t-label) * 0.94);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   VARIANT — masthead
+   The opening tile. Type only: the name, the identity line and one sentence,
+   set large on an inverted ground. The portrait sits beside it in its own
+   tile rather than behind it, because a drawing small enough to fit beside
+   type is not a background.
+   -------------------------------------------------------------------------- */
+
+.card[data-variant="masthead"] {
+  background: var(--tone-ink);
+  color: var(--tone-ink-fg);
+}
+
+.card[data-variant="masthead"] .card__inner {
+  justify-content: space-between;
+  gap: var(--sp-s);
+}
+
+/* The mark signs the tile. It is a thin-lined drawing (~6% ink), so it is
+   printed at full strength rather than dimmed — at half opacity there is
+   almost nothing left of it. `currentColor` already inverts with the tile. */
+.card[data-variant="masthead"] .mark-art {
+  width: clamp(3rem, 1.5rem + 4vw, 5rem);
+}
+
+.card[data-variant="masthead"] .statement__word {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  /* --t-display, not --t-mega: this tile is one column wide, and the mega size
+     is drawn for a two-column band. At --t-mega the word overflows. */
+  font-size: var(--t-display);
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-wrap: nowrap;
+}
+
+.card[data-variant="masthead"] .statement__role {
+  font-family: var(--font-ui);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--tone-ink-fg);
+  max-width: 42ch;
+  text-wrap: pretty;
+}
+
+.card[data-variant="masthead"] .statement__text {
+  font-family: var(--font-display);
+  font-size: var(--t-lede);
+  line-height: 1.24;
+  letter-spacing: -0.008em;
+  color: var(--tone-ink-muted);
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+.card[data-variant="masthead"] .label,
+.card[data-variant="masthead"] .card__action {
+  color: var(--tone-ink-muted);
+}
+
+.card[data-variant="masthead"] .card__frame {
+  border-color: var(--tone-ink-fg);
+}
+
+.card[data-variant="masthead"] .card__foot {
+  padding-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   VARIANT — plate
+   A photographic plate. The picture fills the tile and the type sits on it over
+   a scrim, so the tile reads as an image rather than as a caption with a
+   border around it.
+
+   The six plates are flat duotone greys, so a light scrim is enough for the
+   type to hold and the image to stay readable underneath.
+   -------------------------------------------------------------------------- */
+
+.card[data-variant="plate"] {
+  background: var(--paper-sunk);
+}
+
+.card[data-variant="plate"] .card__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.card[data-variant="plate"] .card__inner {
+  z-index: 2;
+  justify-content: flex-end;
+  padding: var(--card-pad);
+  color: #fff;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.62) 0%,
+    rgba(0, 0, 0, 0.28) 38%,
+    rgba(0, 0, 0, 0) 72%
+  );
+}
+
+.card[data-variant="plate"] .card__title {
+  color: #fff;
+  font-size: var(--t-h3);
+}
+
+.card[data-variant="plate"][data-shape="rect"] .card__title {
+  font-size: var(--t-h2);
+}
+
+.card[data-variant="plate"] .card__desc {
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 46ch;
+}
+
+.card[data-variant="plate"] .label,
+.card[data-variant="plate"] .meta,
+.card[data-variant="plate"] .card__action {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.card[data-variant="plate"] .card__frame {
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+.card[data-interactive="true"]:hover .card__title {
+  text-decoration-color: rgba(255, 255, 255, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   VARIANT — prose
+   A reading surface inside the same tile. The prose column is capped at a
+   measure so the eye has somewhere to return to, whatever the tile's width.
+   -------------------------------------------------------------------------- */
+
+.card[data-variant="prose"] .card__inner {
+  justify-content: flex-start;
+}
+
+.card[data-variant="prose"] .prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-top: var(--sp-s);
+}
+
+.prose p {
+  text-wrap: pretty;
+}
+
+.prose h2 {
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  margin-top: var(--sp-l);
+}
+
+.prose blockquote {
+  border-left: 1px solid var(--line);
+  padding-left: var(--sp-s);
+  font-family: var(--font-display);
+  font-size: var(--t-lede);
+  line-height: 1.3;
+  color: var(--fg-soft);
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   VARIANT — list
+   A record whose contents are the subject: identity facts, toolkit, projects.
+
+   The rows GROW to fill the tile rather than stacking at the top. A 600px
+   square holding four rows of 14px type is about 90% blank paper, which reads
+   as an empty box no matter how good the type is; equal-height rows make the
+   same content read as a table designed for its box.
+   -------------------------------------------------------------------------- */
+
+.card__list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.card__list-row {
+  /* One unit each, so five rows fill a tile exactly as well as eight do. */
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-s);
+  padding-block: 0.35em;
+  font-family: var(--font-text);
+  font-size: var(--t-ui);
+  line-height: 1.35;
+  color: var(--fg-soft);
+}
+
+.card__list-row + .card__list-row {
+  border-top: 1px solid var(--line-soft);
+}
+
+.card[data-tone="sunk"] .card__list-row + .card__list-row {
+  border-top-color: var(--line);
+}
+
+.card__list-row > :last-child {
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: lining-nums;
+}
+
+/* A list of plain words — interests, tools, stack — centres in whatever space
+   the tile has left, for the same reason the rows grow. */
+.card__list .chips {
+  flex: 1 1 auto;
+  align-content: center;
+  padding-block: var(--sp-s);
+}
+
+/* A list of plain words — interests, tools — reads as a single comma-free run
+   rather than as label/value pairs, because there is nothing to pair it with. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 0.7em;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.chips li {
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  line-height: 1.4;
+  color: var(--fg-soft);
+}
+
+.chips li + li::before {
+  content: "·";
+  color: var(--fg-faint);
+  margin-right: 0.7em;
+}
+
+/* --------------------------------------------------------------------------
+   VARIANT — links
+   Rows that are themselves the destination. Each row is one link, so the tile
+   has no stretched link and no hover lift — the affordance belongs to the row,
+   not to the tile.
+   -------------------------------------------------------------------------- */
+
+.linklist {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.linklist > li {
+  /* The <li> is the flex child here, so it is the one that has to grow. */
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.linklist__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-s);
+  width: 100%;
+  padding-block: 0.55em;
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  line-height: 1.35;
+  color: var(--fg-soft);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.linklist > li + li .linklist__row {
+  border-top: 1px solid var(--line-soft);
+}
+
+.linklist__row:hover,
+.linklist__row:focus-visible {
+  color: var(--fg);
+}
+
+.linklist__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linklist__arrow {
+  flex: 0 0 auto;
+  color: var(--fg-faint);
+  transition: transform var(--dur) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.linklist__row:hover .linklist__arrow,
+.linklist__row:focus-visible .linklist__arrow {
+  transform: translate(2px, -2px);
+  color: var(--fg);
+}
+
+.card[data-tone="ink"] .linklist__row {
+  color: var(--tone-ink-fg);
+}
+
+.card[data-tone="ink"] .linklist > li + li .linklist__row {
+  border-top-color: color-mix(in srgb, var(--tone-ink-fg) 22%, transparent);
+}
+
+.card[data-tone="ink"] .linklist__arrow {
+  color: var(--tone-ink-muted);
+}
+
+.card[data-tone="ink"] .linklist__row:hover .linklist__arrow {
+  color: var(--tone-ink-fg);
+}
+
+/* --------------------------------------------------------------------------
+   THE MARK
+   ---------------------------------------------------------------------------
+   The owner's mark, painted with `currentColor` through a mask so a single
+   asset stays correct in both themes. The drawing is a thin line, so the
+   mask paints whatever currentColor is, and the mark inverts with the tile.
+   -------------------------------------------------------------------------- */
+
+/* A tile that is nothing but the mark: a signature page in the mosaic. The
+   drawing is held to a fraction of the tile instead of filling it — it signs
+   the card, it does not swallow it — which is what leaves room for the name
+   to be set as large as it is here. */
+.card[data-variant="mark"] .card__inner {
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-m);
+  text-align: center;
+}
+
+.card[data-variant="mark"] .mark-art {
+  width: min(38%, 12rem);
+}
+
+.card[data-variant="mark"] .card__body {
+  align-items: center;
+}
+
+.card[data-variant="mark"] .card__title {
+  font-size: var(--t-h1);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.card[data-variant="mark"] .card__desc {
+  font-size: var(--t-body);
+}
+
+.mark-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background-color: currentColor;
+  -webkit-mask-image: url("../media/mark.png");
+  mask-image: url("../media/mark.png");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+/* The small mark that signs the masthead and the footer. */
+.mark-sigil {
+  display: block;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  background-color: currentColor;
+  -webkit-mask-image: url("../media/mark.png");
+  mask-image: url("../media/mark.png");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  opacity: 0.9;
+}
+
+/* --------------------------------------------------------------------------
+   STATUS — a radio set that is off is still a fact about its owner
+   -------------------------------------------------------------------------- */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.status::before {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+
+.status[data-status="offline"] {
+  color: var(--fg-faint);
+}
+
+.card[data-tone="ink"] .status {
+  color: var(--tone-ink-muted);
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   chrome.css
+   ──────────────────────────────────────────────────────────────────── */
+
+/* ==========================================================================
+   CHROME — masthead, navigation, footer
+   ---------------------------------------------------------------------------
+   The chrome is a thin frame around the mosaic. Its type aligns to
+   `--card-pad`, the same inset line that every tile's contents sit on, so the
+   wordmark sits in the same optical column as the first tile's title.
+
+   The mobile navigation is a <details> element. No JavaScript, keyboard
+   operable, and it degrades to a plain list if <details> is unsupported.
+   ========================================================================== */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--bg);
+  padding-top: var(--sp-s);
+  padding-bottom: var(--sp-xs);
+  transform: translateY(0);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  will-change: transform;
+}
+
+/* Auto-hide. Toggled by the script in the page. Without JavaScript the
+   masthead simply stays put, which is the safe default. */
+.masthead[data-hidden="true"] {
+  transform: translateY(calc(-100% - 1px));
+}
+
+/* Once the page has scrolled, a hairline and a whisper of shadow separate the
+   masthead from the mosaic passing beneath it. */
+.masthead[data-scrolled="true"] {
+  box-shadow: 0 1px 0 0 var(--line), 0 12px 24px -26px rgba(0, 0, 0, 0.6);
+}
+
+.masthead__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-m);
+  padding-bottom: var(--sp-2xs);
+  border-bottom: 1px solid var(--line);
+  /* One row, always. A wrapped masthead is what makes a masthead look like a
+     mistake, so the layout is tuned to fit and the drawer takes over below the
+     breakpoint instead. */
+  flex-wrap: nowrap;
+}
+
+/* The right-hand group: the tools. This must itself be a single non-wrapping
+   flex row — without it the two halves are block children and stack into two
+   lines. */
+.masthead__tools {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(0.75rem, 0.1rem + 1.6vw, 1.5rem);
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+/* Neither half of the toolbar may wrap once it is on the desktop row. */
+.nav--desktop,
+.nav--desktop .nav__util {
+  flex-wrap: nowrap;
+}
+
+/* ---- The mark -------------------------------------------------------- */
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--fg);
+  line-height: 1;
+  white-space: nowrap;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+/* The owner's mark, painted through a mask so it takes `currentColor` and
+   inverts with the theme. A flat raster would be the wrong colour on one of
+   the two schemes, and the mark is too thin to survive a colour-only treatment. */
+.wordmark__mark {
+  display: block;
+  width: 1.35em;
+  height: 1.35em;
+  background-color: currentColor;
+  -webkit-mask-image: url("../media/mark.png");
+  mask-image: url("../media/mark.png");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  flex: 0 0 auto;
+}
+
+.wordmark:hover {
+  opacity: 0.6;
+  text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   DESKTOP TOOLS — language and theme
+   -------------------------------------------------------------------------- */
+
+.nav__util {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-s);
+}
+
+.util-link,
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  font-weight: 450;
+  color: var(--fg-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.util-link:hover,
+.theme-toggle:hover {
+  color: var(--fg);
+}
+
+.theme-toggle__glyph {
+  display: inline-block;
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+/* Show only the half of the toggle that applies to the current scheme. */
+.theme-toggle__when-dark,
+[data-theme="dark"] .theme-toggle__when-light {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle__when-dark {
+  display: inline;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle__when-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .theme-toggle__when-dark {
+    display: inline;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   LANGUAGE TOGGLE
+   ---------------------------------------------------------------------------
+   Two words and a rule. The language you are reading is set in ink and
+   underlined; the other is a link in the muted tone. No flags, no globe
+   icon, no dropdown — a language is a typographic choice, so the control is
+   made of type.
+
+   The current option is marked with `aria-current` and rendered as plain
+   text rather than a link, because a link to the page you are already on is
+   a dead control.
+   -------------------------------------------------------------------------- */
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  font-variation-settings: "wght" 520;
+  white-space: nowrap;
+}
+
+.lang-toggle__opt {
+  color: var(--fg-faint);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+a.lang-toggle__opt:hover {
+  color: var(--fg);
+}
+
+.lang-toggle__opt[aria-current="true"] {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  text-decoration-color: var(--fg);
+}
+
+.lang-toggle__sep {
+  color: var(--line);
+  user-select: none;
+  font-size: 0.9em;
+}
+
+/* --------------------------------------------------------------------------
+   MOBILE DRAWER
+   A <details> so it works with no JavaScript at all. Hidden above the
+   breakpoint; below it, the masthead keeps only the wordmark and a mark.
+   -------------------------------------------------------------------------- */
+
+.nav-drawer {
+  display: none;
+}
+
+@container mosaic (max-width: 63.999rem) {
+  .nav--desktop {
+    display: none;
+  }
+
+  .nav-drawer {
+    display: block;
+    width: 100%;
+    margin-top: var(--sp-s);
+  }
+
+  .nav-drawer__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-s);
+    font-family: var(--font-ui);
+    font-size: var(--t-ui);
+    font-weight: 450;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg);
+    cursor: pointer;
+    list-style: none;
+    padding-block: var(--sp-2xs);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-drawer__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-drawer__mark {
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .nav-drawer[open] .nav-drawer__mark {
+    transform: rotate(45deg);
+  }
+
+  .nav-drawer__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nav-drawer__list a {
+    display: block;
+    padding-block: var(--sp-xs);
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--font-display);
+    font-size: var(--t-h3);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .nav-drawer__utils {
+    display: flex;
+    gap: var(--sp-m);
+    padding-top: var(--sp-s);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   FOOTER
+   -------------------------------------------------------------------------- */
+
+.site-foot {
+  margin-top: auto;
+  padding-top: var(--sp-2xl);
+}
+
+.site-foot__inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-m);
+  padding-top: var(--sp-s);
+  padding-bottom: var(--sp-xl);
+  border-top: 1px solid var(--line);
+}
+
+@container mosaic (min-width: 40rem) {
+  .site-foot__inner {
+    grid-template-columns: 2fr 1fr 1.5fr;
+    gap: var(--sp-l);
+  }
+}
+
+.site-foot__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+  min-width: 0;
+}
+
+.site-foot__note {
+  font-family: var(--font-text);
+  font-size: var(--t-ui);
+  line-height: 1.5;
+  color: var(--fg-muted);
+  max-width: 34ch;
+}
+
+.site-foot__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.site-foot__links a {
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  color: var(--fg-muted);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.site-foot__links a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   motion.css
+   ──────────────────────────────────────────────────────────────────── */
+
+/* ==========================================================================
+   MOTION
+   ---------------------------------------------------------------------------
+   Very little moves, and what moves is small.
+
+     tile      translateY(-2px), an inset hairline appears, a soft shadow
+     arrow     travels 2px up and right
+     page      a short settle on first paint
+     mosaic    each tile follows the one before it by 40ms
+
+   No parallax, no scroll-triggered entrances, no bouncing, no particles. The
+   restraint is the point: a page that is still reads as considered. The
+   stagger is paid once, on first paint — scrolling never re-triggers it.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One short fade so the page arrives rather than snapping in. Long enough
+     to register as paper settling, short enough not to feel like an effect. */
+  @keyframes settle {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .page-main {
+    animation: settle var(--dur-slow) var(--ease) both;
+  }
+
+  /* The mosaic resolves rather than appears: each tile waits its turn, so the
+     cards fill in reading order. The ladder is capped — past the eighth tile
+     every further tile shares the last delay, because a page that takes a
+     second to finish arriving is a page that feels broken. */
+  .card {
+    animation: settle var(--dur-slow) var(--ease) both;
+  }
+
+  .card:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .card:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .card:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .card:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .card:nth-child(6) {
+    animation-delay: 200ms;
+  }
+  .card:nth-child(7) {
+    animation-delay: 240ms;
+  }
+  .card:nth-child(8) {
+    animation-delay: 280ms;
+  }
+  .card:nth-child(n + 9) {
+    animation-delay: 320ms;
+  }
+}
+
+/* Honour a reduced-motion request completely: no lift, no scale, no travel.
+   Hover feedback is preserved through colour and the inset hairline, which
+   are not motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    /* The entrance ladder would otherwise hold a tile at opacity 0 for as
+       long as 320ms before flashing it in. */
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card[data-interactive="true"]:hover {
+    transform: none;
+  }
+
+  .card:hover .card__media img,
+  .card:focus-within .card__media img {
+    transform: none;
+  }
+
+  .card:hover .card__arrow,
+  .card:focus-within .card__arrow {
+    transform: none;
+  }
+
+  .linklist__row:hover .linklist__arrow {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   PRINT — the page as a document
+   -------------------------------------------------------------------------- */
+
+@media print {
+  .masthead,
+  .site-foot,
+  .skip-link,
+  .nav-drawer {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  /* Print is one frozen frame. An entrance caught mid-flight would come out
+     of the printer as a blank page. */
+  .page-main,
+  .card {
+    animation: none !important;
+  }
+
+  .card {
+    break-inside: avoid;
+    background: none !important;
+    color: #000 !important;
+    aspect-ratio: auto !important;
+    grid-column: auto !important;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 1rem;
+  }
+
+  .card__media img {
+    filter: none !important;
+  }
+}

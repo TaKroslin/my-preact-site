@@ -1,0 +1,118 @@
+/* ==========================================================================
+   GRID — the mosaic
+   ---------------------------------------------------------------------------
+   Two columns. A Square takes one, a Rect takes two. There is NO GAP.
+
+   WHY ZERO GAP MATTERS (this is the whole trick)
+   Let `c` be the column width. With no gap:
+
+       Square = c wide  × c tall        (aspect-ratio 1)
+       Rect   = 2c wide × 2c/2 = c tall (aspect-ratio 2)
+
+   Both are exactly `c` tall. So the mosaic is a stack of rows of uniform
+   height `c`, in which a tile occupies either one or two column units. The
+   requirement that "a Rect and a Square share the same height within a row"
+   is therefore not an aspiration to be maintained — it is an identity.
+
+   With a gap of g, a Rect would be (2c+g) wide and (c + g/2) tall while a
+   Square stayed c tall, and the two could never agree. Zero gap is what makes
+   the geometry exact.
+
+   The card's height is never computed. It comes from `aspect-ratio` acting on
+   whatever width the grid actually gave it, so there is no second number that
+   could disagree with the first, at any viewport, at any zoom.
+   ========================================================================== */
+
+/* The shell is the mosaic's bound. Tiles bleed to its edges — no inline
+   padding — so the mosaic is a single continuous sheet. Type inside every
+   tile aligns to the same inset line, and the masthead, section heads and
+   prose column all align to that same line via `--card-pad`. */
+.shell {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: mosaic;
+}
+
+/* A variant for text-led regions (masthead, prose, footer) that need the
+   mosaic's optical margin without a tile around them. */
+.shell__inset {
+  padding-inline: var(--card-pad);
+}
+
+/* --------------------------------------------------------------------------
+   THE MOSAIC
+   -------------------------------------------------------------------------- */
+
+.mosaic {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+
+@container mosaic (min-width: 48rem) {
+  .mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Dense packing lets a single Square backfill a row that a Rect would
+       otherwise have left half-empty, so the order of content is what
+       decides the composition — not coordinates typed into a stylesheet. */
+    grid-auto-flow: row dense;
+  }
+}
+
+/* A group of tiles is just a mosaic with a heading above it. */
+.section {
+  display: block;
+}
+
+.section + .section {
+  margin-top: var(--sp-2xl);
+}
+
+/* Full-width anchor points inside a mosaic. */
+.mosaic__full {
+  grid-column: 1 / -1;
+}
+
+/* --------------------------------------------------------------------------
+   SECTION HEAD
+   A label, a count and a link on one line, aligned to the tile inset line so
+   it sits on the same axis as the type inside every tile below it.
+   -------------------------------------------------------------------------- */
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2xs) var(--sp-m);
+  padding-inline: var(--card-pad);
+  padding-bottom: var(--sp-2xs);
+  margin-bottom: var(--sp-l);
+  flex-wrap: wrap;
+}
+
+.section-head__title {
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1;
+}
+
+.section-head__aside {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-s);
+  flex-wrap: wrap;
+}
+
+/* The count that sits in the section head: 06 ITEMS. */
+.count {
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  white-space: nowrap;
+}

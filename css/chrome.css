@@ -1,0 +1,345 @@
+/* ==========================================================================
+   CHROME — masthead, navigation, footer
+   ---------------------------------------------------------------------------
+   The chrome is a thin frame around the mosaic. Its type aligns to
+   `--card-pad`, the same inset line that every tile's contents sit on, so the
+   wordmark sits in the same optical column as the first tile's title.
+
+   The mobile navigation is a <details> element. No JavaScript, keyboard
+   operable, and it degrades to a plain list if <details> is unsupported.
+   ========================================================================== */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--bg);
+  padding-top: var(--sp-s);
+  padding-bottom: var(--sp-xs);
+  transform: translateY(0);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  will-change: transform;
+}
+
+/* Auto-hide. Toggled by the script in the page. Without JavaScript the
+   masthead simply stays put, which is the safe default. */
+.masthead[data-hidden="true"] {
+  transform: translateY(calc(-100% - 1px));
+}
+
+/* Once the page has scrolled, a hairline and a whisper of shadow separate the
+   masthead from the mosaic passing beneath it. */
+.masthead[data-scrolled="true"] {
+  box-shadow: 0 1px 0 0 var(--line), 0 12px 24px -26px rgba(0, 0, 0, 0.6);
+}
+
+.masthead__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-m);
+  padding-bottom: var(--sp-2xs);
+  border-bottom: 1px solid var(--line);
+  /* One row, always. A wrapped masthead is what makes a masthead look like a
+     mistake, so the layout is tuned to fit and the drawer takes over below the
+     breakpoint instead. */
+  flex-wrap: nowrap;
+}
+
+/* The right-hand group: the tools. This must itself be a single non-wrapping
+   flex row — without it the two halves are block children and stack into two
+   lines. */
+.masthead__tools {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(0.75rem, 0.1rem + 1.6vw, 1.5rem);
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+/* Neither half of the toolbar may wrap once it is on the desktop row. */
+.nav--desktop,
+.nav--desktop .nav__util {
+  flex-wrap: nowrap;
+}
+
+/* ---- The mark -------------------------------------------------------- */
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--fg);
+  line-height: 1;
+  white-space: nowrap;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+/* The owner's mark, painted through a mask so it takes `currentColor` and
+   inverts with the theme. A flat raster would be the wrong colour on one of
+   the two schemes, and the mark is too thin to survive a colour-only treatment. */
+.wordmark__mark {
+  display: block;
+  width: 1.35em;
+  height: 1.35em;
+  background-color: currentColor;
+  -webkit-mask-image: url("../media/mark.png");
+  mask-image: url("../media/mark.png");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  flex: 0 0 auto;
+}
+
+.wordmark:hover {
+  opacity: 0.6;
+  text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   DESKTOP TOOLS — language and theme
+   -------------------------------------------------------------------------- */
+
+.nav__util {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-s);
+}
+
+.util-link,
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  font-weight: 450;
+  color: var(--fg-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.util-link:hover,
+.theme-toggle:hover {
+  color: var(--fg);
+}
+
+.theme-toggle__glyph {
+  display: inline-block;
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+/* Show only the half of the toggle that applies to the current scheme. */
+.theme-toggle__when-dark,
+[data-theme="dark"] .theme-toggle__when-light {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle__when-dark {
+  display: inline;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle__when-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .theme-toggle__when-dark {
+    display: inline;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   LANGUAGE TOGGLE
+   ---------------------------------------------------------------------------
+   Two words and a rule. The language you are reading is set in ink and
+   underlined; the other is a link in the muted tone. No flags, no globe
+   icon, no dropdown — a language is a typographic choice, so the control is
+   made of type.
+
+   The current option is marked with `aria-current` and rendered as plain
+   text rather than a link, because a link to the page you are already on is
+   a dead control.
+   -------------------------------------------------------------------------- */
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  font-variation-settings: "wght" 520;
+  white-space: nowrap;
+}
+
+.lang-toggle__opt {
+  color: var(--fg-faint);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+a.lang-toggle__opt:hover {
+  color: var(--fg);
+}
+
+.lang-toggle__opt[aria-current="true"] {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  text-decoration-color: var(--fg);
+}
+
+.lang-toggle__sep {
+  color: var(--line);
+  user-select: none;
+  font-size: 0.9em;
+}
+
+/* --------------------------------------------------------------------------
+   MOBILE DRAWER
+   A <details> so it works with no JavaScript at all. Hidden above the
+   breakpoint; below it, the masthead keeps only the wordmark and a mark.
+   -------------------------------------------------------------------------- */
+
+.nav-drawer {
+  display: none;
+}
+
+@container mosaic (max-width: 63.999rem) {
+  .nav--desktop {
+    display: none;
+  }
+
+  .nav-drawer {
+    display: block;
+    width: 100%;
+    margin-top: var(--sp-s);
+  }
+
+  .nav-drawer__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-s);
+    font-family: var(--font-ui);
+    font-size: var(--t-ui);
+    font-weight: 450;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg);
+    cursor: pointer;
+    list-style: none;
+    padding-block: var(--sp-2xs);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-drawer__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-drawer__mark {
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .nav-drawer[open] .nav-drawer__mark {
+    transform: rotate(45deg);
+  }
+
+  .nav-drawer__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nav-drawer__list a {
+    display: block;
+    padding-block: var(--sp-xs);
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--font-display);
+    font-size: var(--t-h3);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .nav-drawer__utils {
+    display: flex;
+    gap: var(--sp-m);
+    padding-top: var(--sp-s);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   FOOTER
+   -------------------------------------------------------------------------- */
+
+.site-foot {
+  margin-top: auto;
+  padding-top: var(--sp-2xl);
+}
+
+.site-foot__inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-m);
+  padding-top: var(--sp-s);
+  padding-bottom: var(--sp-xl);
+  border-top: 1px solid var(--line);
+}
+
+@container mosaic (min-width: 40rem) {
+  .site-foot__inner {
+    grid-template-columns: 2fr 1fr 1.5fr;
+    gap: var(--sp-l);
+  }
+}
+
+.site-foot__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+  min-width: 0;
+}
+
+.site-foot__note {
+  font-family: var(--font-text);
+  font-size: var(--t-ui);
+  line-height: 1.5;
+  color: var(--fg-muted);
+  max-width: 34ch;
+}
+
+.site-foot__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.site-foot__links a {
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  color: var(--fg-muted);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.site-foot__links a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

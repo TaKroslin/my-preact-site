@@ -1,0 +1,151 @@
+/* ==========================================================================
+   TOKENS
+   ---------------------------------------------------------------------------
+   The whole visual system reduces to a few decisions, declared once here.
+
+   GEOMETRY
+     There is no gap. Tiles touch. A Rect is therefore exactly two Squares —
+     no arithmetic correction, no half-gap remainder. This is what makes the
+     two shapes agree exactly rather than approximately.
+
+   SEPARATION
+     Tiles are separated by tone and by imagery, never by borders or gaps.
+     A hairline exists, but it is inset and appears only on hover or focus,
+     so the resting page is one continuous sheet.
+
+   TYPE
+     Instrument Serif  = display voice (headings, titles, statements)
+     Source Serif 4    = reading voice (body, prose, long-form)
+     Source Serif 4    = interface voice too — there is no sans-serif here.
+                         Labels and nav use the same serif at a heavier weight
+                         with wide tracking, the way a printed masthead does.
+
+   This layer is copied from takion-blog/src/css/tokens.css unchanged. The two
+   pages are the same design system, so the tokens must not drift.
+   ========================================================================== */
+
+:root {
+  /* ---- Neutral palette (light) -------------------------------------- */
+  --paper: #f7f7f5;
+  --paper-raised: #fffefb;
+  --paper-sunk: #efeee8;
+  --ink: #111111;
+  --ink-soft: #383834;
+  --muted: #70706c;
+  --muted-faint: #9c9c94;
+  --line: #dedcd5;
+  --line-soft: #e8e6df;
+
+  /* ---- Semantic aliases -------------------------------------------- */
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --fg-soft: var(--ink-soft);
+  --fg-muted: var(--muted);
+  --fg-faint: var(--muted-faint);
+  --border: var(--line);
+
+  /* Tile tones. Separation comes from these, not from borders. */
+  --tone-paper: var(--paper);
+  --tone-sunk: var(--paper-sunk);
+  --tone-raised: var(--paper-raised);
+  --tone-ink: var(--ink);
+  --tone-ink-fg: var(--paper);
+  --tone-ink-muted: #a8a8a0;
+
+  /* The hover hairline. Insets from the tile edge, never a frame border. */
+  --hairline: var(--ink);
+
+  /* ---- Typefaces — ALL SERIF, NO EXCEPTIONS ------------------------- */
+  /* Chinese is set in a serif too. The subset is listed before the system
+     CJK serifs so the glyphs this page actually uses are guaranteed, while
+     anything outside the subset falls through to a local serif rather than
+     to a sans-serif default. */
+  --cjk: "Noto Serif SC Subset", "Noto Serif SC", "Source Han Serif SC",
+    "Source Han Serif CN", "Songti SC", "STSong", "SimSun",
+    "Noto Serif CJK SC", serif;
+
+  --font-display: "Instrument Serif", var(--cjk);
+  --font-text: "Source Serif 4", var(--cjk);
+  /* The interface voice is the same serif as the reading voice. Weight and
+     letter-spacing create the distinction, not a second family — which is
+     how a printed masthead separates its labels from its text. */
+  --font-ui: "Source Serif 4", var(--cjk);
+  /* Code is set in the serif as well, so that no sans-serif appears anywhere. */
+  --font-code: "Source Serif 4", var(--cjk);
+
+  /* ---- Type scale --------------------------------------------------- */
+  /* Display sizes are Instrument Serif, which is drawn for large setting and
+     runs wide; the negative tracking keeps it editorial rather than shouty. */
+  --t-micro: clamp(0.625rem, 0.61rem + 0.07vw, 0.688rem);
+  --t-label: clamp(0.688rem, 0.67rem + 0.09vw, 0.781rem);
+  --t-ui: clamp(0.813rem, 0.79rem + 0.11vw, 0.906rem);
+  --t-body: clamp(1rem, 0.96rem + 0.19vw, 1.125rem);
+  --t-lede: clamp(1.125rem, 1.06rem + 0.32vw, 1.375rem);
+  --t-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  --t-h2: clamp(1.5rem, 1.32rem + 0.9vw, 2.25rem);
+  --t-h1: clamp(1.875rem, 1.5rem + 1.9vw, 3.25rem);
+  --t-display: clamp(2.5rem, 1.6rem + 4.5vw, 5.5rem);
+  --t-mega: clamp(3.25rem, 1.5rem + 8.75vw, 9rem);
+
+  /* ---- Space -------------------------------------------------------- */
+  --sp-3xs: 0.25rem;
+  --sp-2xs: 0.5rem;
+  --sp-xs: 0.75rem;
+  --sp-s: 1rem;
+  --sp-m: 1.5rem;
+  --sp-l: 2.25rem;
+  --sp-xl: 3.5rem;
+  --sp-2xl: 5.5rem;
+
+  /* ---- The tile ----------------------------------------------------- */
+  /* The shell is the mosaic's outer bound. Tiles bleed to its edges; type
+     inside every tile aligns to the same inset line, and the masthead, the
+     section heads and the prose column all align to that same line. */
+  --shell-max: 1200px;
+  --card-pad: clamp(1.125rem, 0.75rem + 1.6vw, 2rem);
+  --halo: clamp(0.5rem, 0.35rem + 0.7vw, 1.125rem);
+  --measure: 34rem;
+
+  /* ---- Motion ------------------------------------------------------- */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast: 130ms;
+  --dur: 220ms;
+  --dur-slow: 380ms;
+  --lift: -2px;
+}
+
+:root[data-theme="dark"] {
+  --paper: #111111;
+  --paper-raised: #191917;
+  --paper-sunk: #0b0b0a;
+  --ink: #f1f1ed;
+  --ink-soft: #c6c6c0;
+  --muted: #8d8d86;
+  --muted-faint: #6a6a64;
+  --line: #2c2c29;
+  --line-soft: #212120;
+
+  --tone-ink: #f1f1ed;
+  --tone-ink-fg: #111111;
+  --tone-ink-muted: #4a4a46;
+  --hairline: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111111;
+    --paper-raised: #191917;
+    --paper-sunk: #0b0b0a;
+    --ink: #f1f1ed;
+    --ink-soft: #c6c6c0;
+    --muted: #8d8d86;
+    --muted-faint: #6a6a64;
+    --line: #2c2c29;
+    --line-soft: #212120;
+
+    --tone-ink: #f1f1ed;
+    --tone-ink-fg: #111111;
+    --tone-ink-muted: #4a4a46;
+    --hairline: var(--ink);
+  }
+}

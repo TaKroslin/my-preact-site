@@ -3,14 +3,20 @@ logs
 *.log
 npm-debug.log*
 yarn-debug.log*
-yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# The 1.4 MB source font, and the character list cut from it. Both are inputs
+# to scripts/subset-cjk.py; only the ~58 KB subset in fonts/ is committed.
+.fonts-src/
+
+# fontTools plus brotli, needed only by scripts/subset-cjk.py. The system
+# Python has fontTools without brotli, which cannot read or write woff2.
+.cjk-venv/
+__pycache__/
+
+# The six source photographs. Inputs to scripts/make-plates.py; only the
+# processed plates in media/ are committed.
+.plates-src/
 
 # Editor directories and files
 .vscode/*

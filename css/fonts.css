@@ -1,0 +1,125 @@
+/* ==========================================================================
+   FONTS — all serif
+   ---------------------------------------------------------------------------
+   Two Latin families and one Chinese family. There is no sans-serif on this
+   page: the interface is set in the same serif as the reading text, and
+   hierarchy comes from size, weight and letter-spacing rather than from a
+   second typeface.
+
+     Instrument Serif    display voice. One weight by design — a display face
+                         with high stroke contrast, used for every heading,
+                         statement and the wordmark.
+     Source Serif 4      reading AND interface voice. Variable weight, real
+                         italic. Body copy, labels, navigation, dates, counts.
+     Noto Serif SC       Chinese, in every one of those roles.
+
+   The Chinese face is a SUBSET built from this page's own text (see
+   scripts/subset-cjk.py). It covers exactly the glyphs used here, which keeps
+   it to a few tens of kilobytes rather than the 1.4 MB full range. Anything
+   outside the subset falls through to a locally installed CJK serif — which
+   is why the token stack lists those next, and never a sans-serif.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../fonts/instrument-serif.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/source-serif-4.woff2") format("woff2-variations");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/source-serif-4-italic.woff2") format("woff2-variations");
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif SC Subset";
+  src: url("../fonts/noto-serif-sc-subset.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --------------------------------------------------------------------------
+   WEIGHT AND VOICE
+   Instrument Serif carries one weight, so display hierarchy is made from SIZE
+   and MEASURE. Source Serif 4 has a real axis, so text can sit light while
+   emphasis reaches 620 without a second file.
+   -------------------------------------------------------------------------- */
+
+body,
+.card__desc,
+.prose {
+  font-variation-settings: "wght" 380;
+}
+
+.prose strong,
+.card__desc strong {
+  font-variation-settings: "wght" 620;
+}
+
+/* Interface type wants a little more weight than reading type at small sizes.
+   This is the only thing that distinguishes a label from a sentence — there
+   is no second family to lean on. */
+.label,
+.meta,
+.date-line,
+.tag,
+.nav__link,
+.util-link,
+.theme-toggle,
+.lang-toggle,
+.count,
+.status,
+.section-head__link {
+  font-variation-settings: "wght" 520;
+}
+
+/* --------------------------------------------------------------------------
+   CHINESE
+   Chinese has no inter-word spaces, so the wide letter-spacing that flatters
+   uppercase Latin makes Chinese look loose and broken. Wherever CJK is set,
+   tracking is reverted and the size is stepped down a touch, because CJK
+   glyphs read larger than Latin at the same nominal size.
+   -------------------------------------------------------------------------- */
+
+:lang(zh) .label,
+:lang(zh) .meta,
+:lang(zh) .nav__link,
+:lang(zh) .tag,
+:lang(zh) .date-line,
+:lang(zh) .util-link,
+:lang(zh) .lang-toggle,
+:lang(zh) .theme-toggle {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+/* Chinese wants more leading than Latin at the same size, and body copy a
+   slightly smaller nominal size to sit at the same optical weight. */
+:lang(zh) body,
+:lang(zh) .prose {
+  line-height: 1.85;
+}
+
+:lang(zh) .prose {
+  font-size: calc(var(--t-body) * 0.97);
+}
+
+/* The rest of the Chinese adjustments — the display type, the tile type and
+   the tiles themselves — belong to the layers that define those elements, and
+   live there. Putting them here would lose the cascade: fonts.css is the
+   second layer, so any same-specificity rule in cards.css would simply
+   override it, and the Chinese page would be set in Latin metrics. */
