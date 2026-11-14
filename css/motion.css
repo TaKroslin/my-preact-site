@@ -7,6 +7,7 @@
      arrow     travels 2px up and right
      page      a short settle on first paint
      mosaic    each tile follows the one before it by 40ms
+     language  the page is taken apart into glyphs and rebuilt
 
    No parallax, no scroll-triggered entrances, no bouncing, no particles. The
    restraint is the point: a page that is still reads as considered. The
@@ -60,6 +61,22 @@
   }
   .card:nth-child(n + 9) {
     animation-delay: 320ms;
+  }
+
+  /* The language switch is the one navigation a reader does not want to feel
+     like a navigation. On the way out the page blurs while the script takes
+     the text apart; on the way in `arrived` settles it again. Both are real
+     text, not an overlay, so links and structure survive the trip. */
+  body[data-language-transition="decoding"] .page-main,
+  body[data-language-transition="recoding"] .page-main {
+    opacity: 0.82;
+    filter: blur(0.012em);
+    transition: opacity var(--language-transition-dur) var(--ease),
+      filter var(--language-transition-dur) var(--ease);
+  }
+
+  body[data-language-arrived="true"] .page-main {
+    animation: settle var(--dur-slow) var(--ease) both;
   }
 }
 

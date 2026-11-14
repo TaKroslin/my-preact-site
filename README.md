@@ -25,7 +25,7 @@ css/                  authored in ordered layers
   motion.css          what moves, and what does not
   site.css            the seven layers concatenated — this is what loads
 fonts/                4 files, ~200 KB
-media/                the portrait, the mark, the favicon, six plates
+media/                the portrait, the mark, the favicon, six plates, the tool marks
 scripts/              maintenance scripts; nothing here runs in the browser
 .fonts-src/           the 1.4 MB source CJK font and the character list
 .plates-src/          the six source photographs
@@ -40,14 +40,14 @@ files are the source of truth; re-run the assembler after editing one.
 
 ```bash
 python3 scripts/build-css.py     # concatenate css/*.css -> css/site.css
-python3 scripts/make-plates.py   # regenerate the six duotone plates
+python3 scripts/make-plates.py   # regenerate the six photographic plates
 python3 scripts/subset-cjk.py    # regenerate the Chinese font subset
 python3 scripts/verify.py        # drive real Chrome and assert the contract
 ```
 
 None of these are required to view or deploy the page. `build-css.py` exists
 because the CSS is authored in layers, `make-plates.py` because the plate
-treatment is part of the design, `subset-cjk.py` because the Chinese font is cut
+grade is part of the design, `subset-cjk.py` because the Chinese font is cut
 down to the characters actually used, and `verify.py` because the geometry cannot
 be checked by reading the stylesheet.
 
@@ -130,7 +130,8 @@ public somewhere.
 | Details, Interests | this project's previous profile page |
 | Selected work | `takion-blog/content/items/projects.js` |
 | Writing | `takion-blog/content/items/writing.js` |
-| Toolkit, Now, Elsewhere | `takion-blog/content/items/about.js` |
+| Toolkit | the owner's toolset, with the vendors' official marks |
+| Now, Elsewhere | `takion-blog/content/items/about.js` |
 | Chinese | `takion-blog/content/i18n/zh.js` |
 
 The portrait is the blog's own file, not a crop of it: 820×820, head and
@@ -139,10 +140,12 @@ the drawing lands the same way on both sites. It is painted through a mask with
 `currentColor` rather than placed as an `<img>` — one asset, correct in both
 themes, no second file to keep in sync.
 
-The plates are not the owner's photographs. They are six modernist photographs,
-converted to flat duotone greyscale in the site's own palette — see
-`scripts/make-plates.py`. They are placeholder imagery: the layout needs picture
-tiles to work, and the treatment is what keeps them from fighting the type.
+The six plates were supplied by the owner for this page, in the order the page
+shows them: summer, music, creation, discovery, signal, beyond. They are
+black-and-white square photographs, graded and delivered at 1400 px WebP — see
+`scripts/make-plates.py`. They replaced the placeholder architecture studies,
+which were stand-ins: the layout needs picture tiles to work, and the plates now
+carry the same themes as the prose around them.
 
 Two URLs in the original source were placeholders that would not have
 resolved. They are fixed here:
@@ -168,10 +171,38 @@ boxes. Two things fixed it, and both are structural rather than cosmetic:
 
 That is also why the page carries six plates rather than none.
 
+The plates alternate sides: I, III and V sit in the right column, II, IV and VI
+in the left, with each partner text tile pinned opposite. Only the column is
+declared; the row still comes from the flow, so the mosaic stays gapless. Below
+the breakpoint the pins are inert, and the single column keeps text and picture
+alternating instead of stacking two photographs together.
+
+The About tile is the one full-width reading surface. Above the mosaic
+breakpoint its prose balances into two measured columns, so the wide tile is
+filled edge to edge instead of leaving half of it blank; below the breakpoint it
+returns to one column, because two narrow strips are worse than one comfortable
+measure.
+
+The Toolkit's two lists are the official marks of the tools, stored under
+`media/tools/`: eleven development marks and eight creative ones. At rest each
+mark is reduced to greyscale; in dark theme the greyscale is inverted, because a
+navy Adobe tile on near-black paper would otherwise disappear. Under the pointer
+a little of the brand colour comes back (38% of the way), enough to recognise the
+tool without turning the wall into a colour chart. The tool names are not
+printed: they live in `alt` and `title`, so the tile is a wall of marks for the
+eye and a labelled list for a screen reader. No icon font, no third-party script.
+The marks remain the trademarks of their owners and are used only to identify
+the tools; sources are Devicon (MIT), Wikimedia Commons, and the DeepSeek Harness
+and Codex app bundles.
+
 ---
 
 ## JavaScript
 
-Two things, and nothing else: the theme toggle and the auto-hiding masthead. All
-of it degrades gracefully — with JavaScript off the page is complete and
-readable, and the mobile menu still opens because it is a `<details>` element.
+Three things, and nothing else: the theme toggle, the auto-hiding masthead, and
+the language switch. The switch is the blog's, ported whole: on the way out the
+page takes its own text apart into glyphs, blurs, and only then navigates; on
+arrival it reassembles the text in the other language. It runs on real text
+nodes, so links and structure survive, and with JavaScript off the switch is
+still an ordinary link. The mobile menu still opens because it is a `<details>`
+element, so the page is complete and readable either way.

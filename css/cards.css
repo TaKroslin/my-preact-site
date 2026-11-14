@@ -525,8 +525,9 @@
    a scrim, so the tile reads as an image rather than as a caption with a
    border around it.
 
-   The six plates are flat duotone greys, so a light scrim is enough for the
-   type to hold and the image to stay readable underneath.
+   The six plates are black-and-white photographs with their own deep shadows,
+   so the scrim is weighted toward the bottom edge: the type holds without the
+   picture being washed out.
    -------------------------------------------------------------------------- */
 
 .card[data-variant="plate"] {
@@ -592,6 +593,23 @@
 
 .card[data-variant="prose"] .prose {
   max-width: var(--measure);
+}
+
+/* A full-width reading tile is not a one-sided column. Once the shell is wide
+   enough to hold two measures, the prose balances into two columns and the
+   tile is filled edge to edge; below that breakpoint it stays one column, so
+   a phone never gets two narrow strips. */
+@container mosaic (min-width: 48rem) {
+  .card[data-variant="prose"][data-shape="rect"] .prose {
+    max-width: none;
+    column-count: 2;
+    column-gap: var(--sp-l);
+    column-fill: balance;
+  }
+
+  .card[data-variant="prose"][data-shape="rect"] .prose > * {
+    break-inside: avoid;
+  }
 }
 
 .prose > * + * {
@@ -703,6 +721,67 @@
   content: "·";
   color: var(--fg-faint);
   margin-right: 0.7em;
+}
+
+/* The toolkit is a wall of marks, not a list of words. Eight and four share
+   one four-column grid, so the two tiles read as one set even though one is
+   twice as long. Every mark is drawn here on a 24-unit grid at one stroke
+   weight; the names survive only in the accessible label and the title. */
+.chips--tools {
+  /* The logos are the official marks, kept as downloaded. At rest they are
+     reduced to tone; the brand colour only seeps back under the pointer, and
+     only part of the way, so the wall stays quiet until it is read. In dark
+     theme the grey is inverted, because a navy Adobe tile on near-black paper
+     would otherwise disappear. */
+  --tool-rest: grayscale(1);
+  --tool-hover: grayscale(0.62);
+  /* Four to a line, but the line is centred so a list of 11 or 7 ends on a
+     balanced last row rather than a left-aligned stub. */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-m) var(--sp-s);
+  align-content: center;
+}
+
+.chips--tools li {
+  display: grid;
+  place-items: center;
+  flex: 0 0 calc((100% - 3 * var(--sp-s)) / 4);
+}
+
+.chips--tools li + li::before {
+  content: none;
+}
+
+.tool {
+  display: block;
+  width: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  /* The base layer gives every image a tone behind it. A logo has its own
+     edges, and in dark theme the filter would invert that tone into a white
+     square, so the tool marks opt out of it. */
+  background-color: transparent;
+  filter: var(--tool-rest);
+  transition: filter var(--dur) var(--ease);
+}
+
+.chips--tools li:hover .tool {
+  filter: var(--tool-hover);
+}
+
+:root[data-theme="dark"] .chips--tools {
+  --tool-rest: grayscale(1) invert(1);
+  --tool-hover: grayscale(0.62) invert(0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chips--tools {
+    --tool-rest: grayscale(1) invert(1);
+    --tool-hover: grayscale(0.62) invert(0);
+  }
 }
 
 /* --------------------------------------------------------------------------

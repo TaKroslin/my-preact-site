@@ -59,6 +59,20 @@
        decides the composition — not coordinates typed into a stylesheet. */
     grid-auto-flow: row dense;
   }
+
+  /* The plates alternate sides: I, III and V sit in the right column, II, IV
+     and VI in the left, and each partner text tile is pinned opposite. Only
+     the column is declared; the row still comes from the flow. The DOM keeps
+     its reading order, and below the breakpoint the pins are inert, so the
+     single column keeps text and picture alternating rather than stacking two
+     photographs together. */
+  .mosaic > .card[data-side="left"] {
+    grid-column: 1;
+  }
+
+  .mosaic > .card[data-side="right"] {
+    grid-column: 2;
+  }
 }
 
 /* A group of tiles is just a mosaic with a heading above it. */

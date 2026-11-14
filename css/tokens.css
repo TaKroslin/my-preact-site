@@ -112,6 +112,9 @@
   --dur: 220ms;
   --dur-slow: 380ms;
   --lift: -2px;
+  /* The language switch's blur and fade. Short by design: the scramble is
+     the event, and this only keeps the page from snapping while it runs. */
+  --language-transition-dur: 180ms;
 }
 
 :root[data-theme="dark"] {
