@@ -707,6 +707,12 @@ if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-language-switch]"), function(link){
     link.addEventListener("click", function(event){
+      /* The reader's own choice outranks the entry rule, so it is written down
+         before the page leaves. This is the only cookie the site sets. */
+      try {
+        document.cookie = "takion-lang=" + link.getAttribute("hreflang") +
+          "; path=/; max-age=31536000; samesite=lax";
+      } catch (e) {}
       if (reduced || event.defaultPrevented) return;
       event.preventDefault();
       var href = link.href;

@@ -26,7 +26,12 @@ css/                  authored in ordered layers
   site.css            the seven layers concatenated — this is what loads
 fonts/                4 files, ~200 KB
 media/                the portrait, the mark, the favicon, six plates, the tool marks
+lib/                  the pure entry-language rule, shared by the Worker and the tests
+worker/               the edge Worker: the entry redirect, then the assets
+tests/                `node:test` checks for the entry rule
 scripts/              maintenance scripts; nothing here runs in the browser
+wrangler.jsonc        Worker + static-assets deployment config
+.assetsignore         keeps working files out of the public asset tree
 .fonts-src/           the 1.4 MB source CJK font and the character list
 .plates-src/          the six source photographs
 ```
@@ -43,6 +48,8 @@ python3 scripts/build-css.py     # concatenate css/*.css -> css/site.css
 python3 scripts/make-plates.py   # regenerate the six photographic plates
 python3 scripts/subset-cjk.py    # regenerate the Chinese font subset
 python3 scripts/verify.py        # drive real Chrome and assert the contract
+node --test tests/entry-language.test.mjs  # the entry rule, no server
+npx wrangler dev                 # serve the real assets with the edge redirect
 ```
 
 None of these are required to view or deploy the page. `build-css.py` exists
@@ -92,6 +99,36 @@ To rebuild it, put a full Noto Serif SC at
 and run the script with an interpreter that has `fontTools` and `brotli`. The
 script reads the produced font back and fails loudly if a character is missing,
 because `fontTools` itself exits 0 on a subset it could not fully cut.
+
+---
+
+## Language on arrival
+
+The entry page answers in the visitor's language, at the edge, before first
+paint. `lib/entry-language.mjs` is the whole rule, in order:
+
+1. An explicit choice wins. The `takion-lang` cookie is written only when a
+   reader clicks the switch, and it lasts a year.
+2. A browser that asks for Chinese (`Accept-Language`) gets Chinese, wherever
+   it is.
+3. Otherwise Greater China — CN, HK, MO, TW — gets `/zh/`.
+4. Everyone else gets `/`.
+
+Only `/` and `/index.html` are redirected. A deep link is served in the language
+it was written in, and a same-origin click is never redirected, so the switch
+cannot bounce a reader back into the language they just left. The redirect is a
+302 with `cache-control: no-store`, so a shared cache cannot hand one region's
+answer to another.
+
+`worker/index.mjs` is the HTTP shape around that rule. `wrangler.jsonc` points
+it at the repository root, runs it first for the two entry paths, and leaves
+everything else asset-first. `node --test tests/entry-language.test.mjs` covers
+the rule and the Worker without a server or a Cloudflare account; `npx wrangler
+dev` is the same Worker locally.
+
+The project must deploy as a **Worker with static assets** (`npx wrangler
+deploy`). A static-assets-only project has nowhere to run the decision, and the
+entry page would stay English for everyone.
 
 ---
 
@@ -204,5 +241,6 @@ the language switch. The switch is the blog's, ported whole: on the way out the
 page takes its own text apart into glyphs, blurs, and only then navigates; on
 arrival it reassembles the text in the other language. It runs on real text
 nodes, so links and structure survive, and with JavaScript off the switch is
-still an ordinary link. The mobile menu still opens because it is a `<details>`
+still an ordinary link. On the way out it also writes the one cookie the site
+sets, `takion-lang`, so the entry rule remembers the reader's choice for a year. The mobile menu still opens because it is a `<details>`
 element, so the page is complete and readable either way.

@@ -1,0 +1,28 @@
+# The site has no build, so the repository root is the asset directory. These
+# paths are for working on the site, not for serving it: without this file the
+# Worker would publish its own source, the rule, the tests and the README.
+.assetsignore
+.git/
+.gitignore
+.github/
+README.md
+AGENTS.md
+RULES.md
+LOG.md
+wrangler.jsonc
+lib/
+worker/
+tests/
+scripts/
+docs/
+skills/
+node_modules/
+package.json
+package-lock.json
+.DS_Store
+.plates-src/
+.fonts-src/
+.cjk-venv/
+
+# Local dev state, not site content.
+.wrangler/
